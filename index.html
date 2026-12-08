@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="arena-game" content="topkapi-gecesi">
 <title>Topkapı Gecesi</title>
 <meta name="description" content="Osmanlı sarayında gece geçen 3D gizlilik oyunu: Kaşıkçı Elması'nı şafaktan önce yerine koy. Tarayıcıda ücretsiz, telefonda da oynanır. A 3D night stealth game in an Ottoman palace.">
@@ -129,6 +129,11 @@ b, .num { font-variant-numeric: tabular-nums; }
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
+body.low-q .glass, body.low-q .lac {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.noassets .fg { display: none; }
 .lac {
   background-image:
     var(--fil-tl), var(--fil-tr), var(--fil-bl), var(--fil-br),
@@ -444,7 +449,7 @@ b, .num { font-variant-numeric: tabular-nums; }
   .vis {
     width: 200px;
     padding: 8px 12px;
-    bottom: calc(154px + var(--sa-b));
+    bottom: calc(164px + var(--sa-b));
   }
   .eye { width: 62px; height: 34px; flex-basis: 62px; }
   .tools { gap: 8px; }
@@ -530,7 +535,7 @@ b, .num { font-variant-numeric: tabular-nums; }
   .tb { width: 56px; height: 56px; min-width: 56px; min-height: 56px; }
 }
 @media (pointer: coarse) and (max-width: 760px) {
-  .prompt { bottom: calc(248px + var(--sa-b)); font-size: 13.5px; padding: 8px 16px; }
+  .prompt { bottom: calc(268px + var(--sa-b)); font-size: 13.5px; padding: 8px 16px; }
   .ibtn { width: 56px; height: 56px; min-width: 56px; min-height: 56px; }
 }
 
@@ -594,7 +599,7 @@ b, .num { font-variant-numeric: tabular-nums; }
 }
 @media (max-width: 760px) {
   .tut-banner {
-    top: calc(118px + var(--sa-t));
+    top: calc(var(--tbh, calc(118px + var(--sa-t))) + 56px);
     font-size: 12px;
     padding: 7px 12px;
     gap: 7px;
@@ -641,7 +646,7 @@ b, .num { font-variant-numeric: tabular-nums; }
 }
 .note p {
   margin: 0;
-  font-size: 15.5px;
+  font-size: calc(15.5px * var(--arena-text-scale, 1));
   line-height: 1.5;
   color: #2b1a0a;
 }
@@ -650,7 +655,7 @@ b, .num { font-variant-numeric: tabular-nums; }
   to { opacity: 1; transform: translateX(-50%) translateY(0) rotate(-1deg); }
 }
 @media (pointer: coarse) { .note { bottom: calc(230px + var(--sa-b)); } }
-@media (pointer: coarse) and (max-width: 760px) { .note { bottom: calc(318px + var(--sa-b)); } }
+@media (pointer: coarse) and (max-width: 760px) { .note { bottom: calc(326px + var(--sa-b)); } }
 
 .toasts {
   position: fixed;
@@ -668,18 +673,20 @@ b, .num { font-variant-numeric: tabular-nums; }
 }
 @media (max-width: 760px) {
   .toasts {
-    top: calc(var(--tbh, calc(110px + var(--sa-t))) + 14px);
-    left: calc(12px + var(--sa-l));
-    transform: none;
-    align-items: flex-start;
-    max-width: calc(100vw - 260px);
+    top: calc(var(--tbh, calc(110px + var(--sa-t))) + 58px);
+    left: 50%;
+    transform: translateX(-50%);
+    align-items: center;
+    max-width: min(92vw, 420px);
   }
+  /* tutorial: the step banner sits right under the objectives card, so toasts drop below it */
+  #hud:has(#tut-banner:not([hidden])) ~ .toasts { top: calc(var(--tbh, calc(110px + var(--sa-t))) + 118px); }
 }
 .toast {
   padding: 8px 18px 8px 14px;
   border-radius: 24px;
   font-weight: 600;
-  font-size: 14.5px;
+  font-size: calc(14.5px * var(--arena-text-scale, 1));
   animation: tin 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   text-align: center;
   display: flex;
@@ -702,7 +709,7 @@ b, .num { font-variant-numeric: tabular-nums; }
 .toast.bad::before { background: var(--alarm-red); box-shadow: 0 0 6px rgba(200, 62, 61, 0.7); }
 .toast.out { opacity: 0; transform: translateY(-8px); transition: all 0.25s ease-out; }
 @keyframes tin { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
-@media (max-width: 760px) { .toast { font-size: 13px; padding: 6px 14px; text-align: left; } }
+@media (max-width: 760px) { .toast { font-size: calc(13px * var(--arena-text-scale, 1)); padding: 6px 14px; text-align: center; } }
 
 /* Ergonomic touch controls: tactile bronze & gold medallions */
 .touch { position: fixed; inset: auto 0 0 0; height: 0; z-index: 21; }
@@ -773,6 +780,12 @@ b, .num { font-variant-numeric: tabular-nums; }
   box-shadow: inset 0 0 0 3px rgba(5, 12, 30, 0.8), inset 0 0 0 4px rgba(232, 199, 92, 0.6), 0 6px 20px rgba(201, 162, 39, 0.35);
 }
 .tb.big svg { color: var(--gold3); filter: drop-shadow(0 0 4px rgba(232, 199, 92, 0.6)); }
+@media (max-width: 400px) {
+  .stick { left: calc(12px + var(--sa-l)); bottom: calc(16px + var(--sa-b)); width: 124px; height: 124px; }
+  .stick i { width: 54px; height: 54px; margin: -27px 0 0 -27px; }
+  .tbtns { right: calc(12px + var(--sa-r)); bottom: calc(16px + var(--sa-b)); grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px); gap: 8px; }
+  .tb { width: 52px; height: 52px; min-width: 52px; min-height: 52px; }
+}
 
 /* Overlay modals & panels */
 .overlay {
@@ -963,7 +976,7 @@ input[type=range] {
   background: var(--divider) center/contain no-repeat;
 }
 .title .how {
-  font-size: 14px;
+  font-size: calc(14px * var(--arena-text-scale, 1));
   color: var(--vellum);
   margin: 0 0 18px;
   line-height: 1.6;
@@ -995,24 +1008,24 @@ input[type=range] {
 }
 
 /* v1.1: title footer links, Gece Defteri / Yenilikler panel */
-.title .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 6px; margin-top: 12px; font-size: 12.5px; }
+.title .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 6px; margin-top: 6px; font-size: 12.5px; }
 .title .links a, .title .links button {
-  display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border: 0; border-radius: 6px; background: none;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; border: 0; border-radius: 6px; background: none;
   color: var(--gold2); font: inherit; font-weight: 600; letter-spacing: 0.02em; cursor: pointer; text-decoration: none;
 }
 .title .links a:hover, .title .links button:hover { background: rgba(201, 162, 39, 0.14); }
 .title .links a:focus-visible, .title .links button:focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 1px; }
 .title .links .dotsep { color: var(--ink2); opacity: 0.6; align-self: center; }
-.title .footer { margin-top: 6px; }
+.title .footer { margin-top: 4px; }
 #news .panel { width: min(94vw, 520px); text-align: left; }
 #news h3 { margin: 18px 0 6px; font-family: var(--font-display); font-size: 15px; color: var(--gold2); letter-spacing: 0.04em; }
-#news ul { margin: 0; padding: 0 0 0 18px; font-size: 13.5px; line-height: 1.55; color: var(--vellum); }
+#news ul { margin: 0; padding: 0 0 0 18px; font-size: calc(13.5px * var(--arena-text-scale, 1)); line-height: 1.55; color: var(--vellum); }
 #news li { margin: 3px 0; }
 #news .bookkv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 6px 0 10px; }
 #news .bookkv div { background: rgba(5, 14, 34, 0.5); border: 1px solid var(--line2); border-radius: 6px; padding: 8px 4px; text-align: center; }
 #news .bookkv b { display: block; font-size: 18px; color: var(--gold3); }
 #news .bookkv span { font-size: 11px; color: var(--ink2); }
-#news table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#news table { width: 100%; border-collapse: collapse; font-size: calc(13px * var(--arena-text-scale, 1)); }
 #news td { padding: 4px 6px; border-bottom: 1px solid var(--line2); }
 #news td.r { text-align: right; white-space: nowrap; color: var(--gold3); }
 #news .ver { font-size: 12px; color: var(--ink2); }
@@ -1084,12 +1097,12 @@ input[type=range] {
   text-transform: uppercase;
   color: var(--gold2);
 }
-.brief p { font-size: 14px; line-height: 1.6; color: var(--ink2); margin: 8px 0 12px; }
+.brief p { font-size: calc(14px * var(--arena-text-scale, 1)); line-height: 1.6; color: var(--ink2); margin: 8px 0 12px; }
 .brief ul {
   margin: 0 0 12px;
   padding: 12px 0 0;
   list-style: none;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--arena-text-scale, 1));
   border-top: 1px solid var(--line2);
   display: flex;
   flex-direction: column;
@@ -1151,7 +1164,7 @@ input[type=range] {
 .rhead h2::after { display: none; }
 .bigstars { display: flex; gap: 8px; }
 .bigstars svg { width: 38px; height: 38px; }
-.rsub { font-size: 14px; color: var(--ink2); margin: 6px 0 10px; }
+.rsub { font-size: calc(14px * var(--arena-text-scale, 1)); color: var(--ink2); margin: 6px 0 10px; }
 .kv {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -1175,7 +1188,7 @@ input[type=range] {
 }
 .kv span { font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink2); }
 .slist {
-  font-size: 14px;
+  font-size: calc(14px * var(--arena-text-scale, 1));
   color: var(--ink2);
   display: flex;
   flex-direction: column;
@@ -1220,7 +1233,7 @@ input[type=range] {
   text-align: center;
   letter-spacing: 0.04em;
 }
-.endbox p { color: var(--ink); line-height: 1.6; margin: 8px 0 14px; font-size: 15px; }
+.endbox p { color: var(--ink); line-height: 1.6; margin: 8px 0 14px; font-size: calc(15px * var(--arena-text-scale, 1)); }
 
 .fade {
   position: fixed;
@@ -3767,8 +3780,9 @@ const FLAG = {
   nosave: Q.has('nosave'), noassets: Q.has('noassets'), mission: missionFlag(Q.get('mission')), speed: parseFloat(Q.get('speed') || '0') || 0,
   screen: Q.get('screen'), oneHand: Q.has('onehand') || Q.has('oneHand'),
 };
-// Every mesh, texture and sound is generated in code; there are no asset files, so ?noassets changes nothing.
-const ASSETS = { used: false, loaded: [], skipped: FLAG.noassets, note: 'procedural only' };
+// Character sprites live in assets/3d/*.webp with procedural 3D figures as automatic fallback (and with ?noassets).
+const ASSETS = { used: !FLAG.noassets, loaded: [], failed: [], skipped: FLAG.noassets, note: FLAG.noassets ? 'procedural fallback (?noassets)' : 'assets/3d/*.webp sprites with procedural fallback' };
+if (FLAG.noassets) document.documentElement.classList.add('noassets');
 const KEY = 'arena.topkapi.';
 function load(k, def) { try { const v = localStorage.getItem(KEY + k); return v ? Object.assign(def, JSON.parse(v)) : def; } catch (e) { return def; } }
 function store(k, v) { if (FLAG.nosave || FLAG.auto) return; try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
@@ -3782,7 +3796,7 @@ const settings = SET;
 window.settings = SET;
 const PROG = load('save', { stars: [], done: [], last: 0, times: [], tutDone: false, actions: { crouch: false, pebble: false, hide: false } });
 const BEST = load('best', { stars: 0, missions: 0 });
-const VERSION = '1.1', VERSION_DATE = 'Kasım 2026';
+const VERSION = '1.2', VERSION_DATE = 'Aralık 2026', VERSION_DATE_EN = 'Dec 2026';
 const STATS = load('stats', { caught: 0, pebbles: 0, snuffed: 0, sec: 0 });   // v1.1: Gece Defteri (own key; old saves are untouched)
 const saveStats = () => store('stats', STATS);
 const SHAKE = { t: 0, d: 0.4, a: 0 };
@@ -3799,6 +3813,7 @@ function canAction(action) {
     if (action === 'pebble') return s >= 2;
     if (action === 'hide') return s >= 3;
   }
+  if (G.idx >= 0 || G.daily) return true;
   if (PROG.tutDone || (PROG.done && PROG.done.some(Boolean))) return true;
   if (PROG.actions && PROG.actions[action]) return true;
   if (PROG[action] || PROG['can' + action[0].toUpperCase() + action.slice(1)]) return true;
@@ -3820,12 +3835,12 @@ const unlocked = i => (i === -1 ? true : (i === 0 ? (!!PROG.tutDone || (PROG.don
 // ---------------------------------------------------------------------------
 const I18N = {
   tr: {
-    book: 'Gece Defteri', more: 'Diğer oyunlar', newsH: 'Yenilikler', stCaught: 'Yakalanma', stPebble: 'Atılan taş', stSnuff: 'Söndürülen fener', stTime: 'Sarayda geçen',
+    book: 'Gece Defteri', more: 'Diğer oyunlar', newsH: 'Yenilikler', stCaught: 'Yakalanma', stPebble: 'Atılan taş', stSnuff: 'Söndürülen fener', stTime: 'Sarayda geçen', unitH: 'sa', unitM: 'dk',
     bookNone: 'Henüz tamamlanan görev yok.',
-    news1: 'Gece Defteri: görev başına en iyi süren, yıldızların ve toplam istatistiklerin (yalnız bu cihazda tutulur).',
-    news2: 'Yakalanınca ve vazo kırılınca ekran sarsılır, telefon titrer. Erişilebilirlik ayarlarında hareket azaltma açıksa sarsıntı olmaz.',
-    news3: 'Ana ekrana "Diğer oyunlar" bağlantısı, sürüm etiketi ve bu pencere eklendi.',
-    news4: 'Sayfa: paylaşım kartı (Open Graph), simge, tema rengi, Türkçe açıklama ve 404 sayfası. Ana ekran küçük masaüstü ekranlarda artık kaydırma istemiyor.',
+    news1: 'Yeni oyuncular Günün Meydan Okuması’nda veya doğrudan görev bağlantısıyla artık çömelebilir, taş atabilir ve saklanabilir.',
+    news2: 'Telefonda kontroller göreve girer girmez açılır; koşma tuşu parmak kayınca kesilmez, dar ekranlarda bildirim ve göstergeler üst üste binmez.',
+    news3: 'Erişilebilirlik: sayfa yakınlaştırma kilidi kaldırıldı, yazı boyutu ayarı oyun metinlerine bağlandı, Esc haritadan ana menüye döner.',
+    news4: 'Kararlılık ve performans: kalite ayarı efektleri ve parçacıkları günceller, çift vinyet giderildi, görsel yedeği ve mobil otomatik nişan akıcılığı iyileştirildi.',
     subtitle: 'Gece yarısı sarayda gizli bir görev', play: 'Oyna', cont: 'Devam Et: {m}', settings: 'Ayarlar', palaceMap: 'Saray Haritası',
     howto: 'Kaşıkçı Elması çalındı, yerinde sahtesi var. Genç bir iç oğlanı olarak Bostancı ve Yeniçeri muhafızlarına görünmeden ipuçlarını topla ve gerçek elması şafaktan önce Enderûn Hazine-i Âmire kaidesine koy. Gölgede kal, fenerleri söndür, perdelere saklan; adımlarının ses halkasına dikkat et.',
     mission: 'Görev', toDawn: 'Şafağa', pauseBtn: 'Duraklat (P)', soundBtn: 'Ses (M müzik, X efekt)', langBtn: 'Dil (L)', objectives: 'Görevler', visibility: 'Görünürlük',
@@ -3872,12 +3887,12 @@ const I18N = {
     startM1: '1. Göreve Başla', lockedTut: 'Kilitli: önce Görev 0’ı tamamla', actLocked: 'Bu hareket henüz açılmadı (Görev 0: Talim)',
   },
   en: {
-    book: 'Night Ledger', more: 'More games', newsH: "What's new", stCaught: 'Times caught', stPebble: 'Pebbles thrown', stSnuff: 'Lanterns snuffed', stTime: 'Time in palace',
+    book: 'Night Ledger', more: 'More games', newsH: "What's new", stCaught: 'Times caught', stPebble: 'Pebbles thrown', stSnuff: 'Lanterns snuffed', stTime: 'Time in palace', unitH: 'h', unitM: 'm',
     bookNone: 'No mission completed yet.',
-    news1: 'Night Ledger: your best time and stars per mission, plus lifetime stats (kept on this device only).',
-    news2: 'The screen shakes and the phone buzzes when you are caught or a vase breaks. Nothing shakes if Reduce motion is on in the accessibility settings.',
-    news3: 'A "More games" link, a version tag and this window on the title screen.',
-    news4: 'Page: share card (Open Graph), icon, theme colour, a Turkish description and a 404 page. The title screen no longer needs scrolling on small desktop screens.',
+    news1: 'New players can now crouch, throw pebbles and hide in the Daily Challenge and direct mission links.',
+    news2: 'On touchscreens, controls appear as soon as a mission starts, the Run button keeps tracking if your thumb drifts, and narrow phones no longer overlap HUD cards.',
+    news3: 'Accessibility: pinch-zoom lock removed, text-size scaling now applies to game panels, and Esc returns from the Palace Map.',
+    news4: 'Stability & performance: Quality now updates post-processing and particles, double vignette removed, sprite fallback added, and mobile auto-aim smoothed.',
     subtitle: 'A secret errand in the palace at midnight', play: 'Play', cont: 'Continue: {m}', settings: 'Settings', palaceMap: 'Palace Map',
     howto: 'The Spoon-maker’s Diamond has been swapped for a fake. As a young palace page, slip past Bostancı and Janissary guards, gather clues across Orta Kapı and Enderûn, and return the true diamond to the Hazine before dawn. Keep to the shadows, snuff the lanterns, hide behind curtains and mind the ring your footsteps make.',
     mission: 'Mission', toDawn: 'Dawn in', pauseBtn: 'Pause (P)', soundBtn: 'Sound (M music, X effects)', langBtn: 'Language (L)', objectives: 'Objectives', visibility: 'Visibility',
@@ -3970,9 +3985,10 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.3, 3000);
 scene.fog = new THREE.Fog(0x18264a, 70, 950);
-// arena-core v2 render preset: neutral tone mapping, moonlit room light, CSS vignette + grain, grade. No composer: with the
-// bloom composer the whole frame came out black on Intel UHD (an unbounded value from the custom shaders spreads through the blur).
-const FX = window.ArenaCore && !glFail ? ArenaCore.render.setup(renderer, scene, camera, { tonlama: 'neutral', pozlama: 1.06, ortam: 0.1, bloom: { guc: 0.4, esik: 0.8, yaricap: 0.45 }, vinyet: 0.3, grain: 0.04, renk: { doygunluk: 1.08, kontrast: 1.06 } }) : null;
+// arena-core v2 render preset: neutral tone mapping, moonlit room light, bloom on high quality (guarded by v2.1.1 NaN shader),
+// no extra vignette (the game already renders its own moonlit .vignette overlay).
+const FX_CSS_GRADE = 'saturate(1.08) contrast(1.06)';
+const FX = window.ArenaCore && !glFail ? ArenaCore.render.setup(renderer, scene, camera, { tonlama: 'neutral', pozlama: 1.06, ortam: 0.1, bloom: SET.quality === 'low' ? false : { guc: 0.4, esik: 0.8, yaricap: 0.45 }, vinyet: 0, grain: 0.04, renk: { doygunluk: 1.08, kontrast: 1.06 } }) : null;
 const col = h => new THREE.Color(h);
 
 // Moonlit noir palette: night blue #0B1D3A, moonlight #9DB4FF, lantern #FFB547, gold #C9A227, cini white and cobalt
@@ -4159,7 +4175,7 @@ class GB {
       const j = j0 * (1 + (srand() * 2 - 1) * jit * 0.35);
       for (let k = 0; k < 9; k += 3) { this.push(p[i + k], p[i + k + 1], p[i + k + 2], n[i + k], n[i + k + 1], n[i + k + 2], cc.r * j, cc.g * j, cc.b * j, pull); }
     }
-    ng.dispose(); return this;
+    ng.dispose(); if (g.userData && g.userData.tmp) g.dispose(); return this;
   }
   push(x, y, z, nx, ny, nz, r, g, b, pull) {
     this.p.push(x, y, z); this.n.push(nx, ny, nz); this.c.push(r, g, b); this.a.push(this.av);
@@ -4188,9 +4204,10 @@ class GB {
   }
 }
 const BOX = new THREE.BoxGeometry(1, 1, 1);
-const CYL = (rt, rb, h, s = 8, open = false) => new THREE.CylinderGeometry(rt, rb, h, s, 1, open);
-const SPH = (r, w = 8, h = 6, ts = 0, tl = Math.PI) => new THREE.SphereGeometry(r, w, h, 0, TAU, ts, tl);
-const CONE = (r, h, s = 8) => new THREE.ConeGeometry(r, h, s);
+const _tmpG = g => { g.userData.tmp = true; return g; };
+const CYL = (rt, rb, h, s = 8, open = false) => _tmpG(new THREE.CylinderGeometry(rt, rb, h, s, 1, open));
+const SPH = (r, w = 8, h = 6, ts = 0, tl = Math.PI) => _tmpG(new THREE.SphereGeometry(r, w, h, 0, TAU, ts, tl));
+const CONE = (r, h, s = 8) => _tmpG(new THREE.ConeGeometry(r, h, s));
 
 // ---------------------------------------------------------------------------
 // Static surroundings: terrace, sea, the far shore, sky dressing
@@ -4509,9 +4526,9 @@ function buildLevel(L) {
     Wl.mode(SM.wood).box(cx, 2.98, cz, x1 - x0 + 0.8, 0.12, z1 - z0 + 0.8, 0x3a2618, 0, 0.03);
     Wl.mode(SM.stone).geo(CYL(rad * 0.92, rad * 0.95, 0.62, 16), M(cx, 3.57, cz), 0xe8e0cc, 0.03);
     for (let q = 0; q < 8; q++) { const a = q * TAU / 8 + TAU / 16; Wl.mode(SM.window).geo(BOX, M(cx + Math.cos(a) * rad * 0.93, 3.58, cz + Math.sin(a) * rad * 0.93, -a, 0.03, 0.34, rad * 0.22), 0xd88a2c, 0); }
-    const dome = SPH(rad, 16, 8, 0, Math.PI / 2), dc = dome.attributes.position.count; Wl.mode(SM.lead).geo(dome, M(cx, 3.88, cz), PAL.lead, 0.02);
+    const dome = SPH(rad, 16, 8, 0, Math.PI / 2), nv = dome.index ? dome.index.count : dome.attributes.position.count; Wl.mode(SM.lead).geo(dome, M(cx, 3.88, cz), PAL.lead, 0.02);
     // ribs: darken every other gore of the dome just added
-    const nv = dome.index ? dome.index.count : dc; for (let v = Wl.c.length - nv * 3; v < Wl.c.length; v += 3) { const px = Wl.p[v] - cx, pz = Wl.p[v + 2] - cz, gore = Math.floor(((Math.atan2(pz, px) + Math.PI) / TAU) * 16 + 0.5) % 2; if (gore) { Wl.c[v] *= 0.82; Wl.c[v + 1] *= 0.82; Wl.c[v + 2] *= 0.82; } }
+    for (let v = Wl.c.length - nv * 3; v < Wl.c.length; v += 3) { const px = Wl.p[v] - cx, pz = Wl.p[v + 2] - cz, gore = Math.floor(((Math.atan2(pz, px) + Math.PI) / TAU) * 16 + 0.5) % 2; if (gore) { Wl.c[v] *= 0.82; Wl.c[v + 1] *= 0.82; Wl.c[v + 2] *= 0.82; } }
     Wl.mode(0).geo(CYL(0.05, 0.08, 0.7, 6), M(cx, 3.88 + rad + 0.3, cz), PAL.gold).geo(SPH(0.16, 8, 6), M(cx, 3.88 + rad + 0.45, cz), PAL.gold).geo(CONE(0.12, 0.35, 6), M(cx, 3.88 + rad + 0.82, cz), PAL.gold);
   }
   // props per cell
@@ -4864,7 +4881,16 @@ const sakin = fn => { const o = Math.random; let s = 0x51ed270b; Math.random = (
 const SPRMAP = { page: 'ic-oglan', halb: 'bostanci', bostanci: 'bostanci', yeniceri: 'yeniceri', eunuch: 'aga', cook: 'askci', cat: 'kedi' };
 const SPR = sakin(() => {
   const L = new THREE.TextureLoader(), o = {}, def = { 'ic-oglan': [207, 400, 2.05], 'ic-oglan-egil': [206, 300, 1.6], bostanci: [225, 440, 2.75], yeniceri: [167, 440, 2.72], aga: [218, 400, 2.15], askci: [243, 400, 2.0], kedi: [172, 300, 0.95] };
-  for (const k in def) { const t = L.load('assets/3d/' + k + '.webp'); t.colorSpace = THREE.SRGBColorSpace; o[k] = { tex: t, a: def[k][0] / def[k][1], h: def[k][2] }; }
+  for (const k in def) {
+    const url = 'assets/3d/' + k + '.webp';
+    const entry = { tex: null, a: def[k][0] / def[k][1], h: def[k][2], ready: false, failed: FLAG.noassets };
+    if (!FLAG.noassets) {
+      const t = L.load(url, () => { entry.ready = true; if (!ASSETS.loaded.includes(url)) ASSETS.loaded.push(url); }, undefined, () => { entry.failed = true; if (!ASSETS.failed.includes(url)) ASSETS.failed.push(url); });
+      t.colorSpace = THREE.SRGBColorSpace;
+      entry.tex = t;
+    }
+    o[k] = entry;
+  }
   const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 2, 32, 32, 30);
   gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
   const tx = new THREE.CanvasTexture(cv), geo = new THREE.PlaneGeometry(1, 1); geo.rotateX(-Math.PI / 2); geo.userData.keep = true;
@@ -4873,6 +4899,7 @@ const SPR = sakin(() => {
   return o;
 });
 function sprEntry(type, list) {
+  if (FLAG.noassets) return null;
   return sakin(() => {
     const key = SPRMAP[type] || 'bostanci', d = SPR[key];
     const mat = new THREE.SpriteMaterial({ map: d.tex, transparent: true, alphaTest: 0.08 });
@@ -4901,8 +4928,16 @@ uniform vec3 uLd; uniform float uAmt; uniform float uFl;`)
 }
 // follow the (invisible) figure mesh: position, size, walk bob, light tint, left/right facing
 function sprSync(E, mesh, x, z, w, alert, crouch, S) {
-  const vis = mesh.visible; E.sp.visible = vis; E.sh.visible = vis; if (!vis) return;
+  const vis = mesh.visible;
   const key = crouch ? 'ic-oglan-egil' : E.base, d = SPR[key];
+  if (!d || d.failed || !d.tex) {
+    mesh.material.visible = true;
+    E.sp.visible = false; E.sh.visible = false;
+    E.top = key === 'kedi' ? 0.95 : (mesh.userData.U ? (2.2 * (mesh.userData.U.uH.value || 1)) : 2.3);
+    return;
+  }
+  mesh.material.visible = false;
+  E.sp.visible = vis; E.sh.visible = vis; if (!vis) return;
   if (E.key !== key) { E.key = key; E.sp.material.map = d.tex; }
   const U = mesh.userData.U, mv = Math.min(1, U.uAmp.value / 0.4), ph = U.uPhase.value;
   const asp = camera.aspect, K = 1 + 0.75 * clamp((1 - asp) / 0.5, 0, 1), h = d.h * K;
@@ -4923,13 +4958,27 @@ function sprSync(E, mesh, x, z, w, alert, crouch, S) {
   c.setRGB(Math.min(1.1, 0.74 + w * 1.4 + pul * 0.35), Math.min(1.05, 0.78 + w * 0.8 - pul * 0.25), Math.min(1.05, 0.95 - w * 0.2 - pul * 0.3));
   E.sh.position.set(x, 0.04, z); const sw = (key === 'kedi' ? 1.1 : 1.7) * K; E.sh.scale.set(sw, 1, sw * 0.8); E.top = h;
 }
+const EXIT_TEX = (() => {
+  const bc = document.createElement('canvas'); bc.width = 4; bc.height = 64;
+  const g = bc.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 64);
+  gr.addColorStop(0, 'rgba(255,220,120,0)'); gr.addColorStop(1, 'rgba(255,220,120,1)');
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 64);
+  return new THREE.CanvasTexture(bc);
+})();
 function buildDynamic(L) {
-  for (const m of WORLD.dyn) { scene.remove(m); if (m.material && !m.material.shared && m.material !== DIA_MAT) m.material.dispose(); if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose(); }
+  for (const m of WORLD.dyn) {
+    scene.remove(m);
+    if (m.material && !m.material.shared && m.material !== DIA_MAT) {
+      if (m.material.map && m.material.map.userData && m.material.map.userData.own) m.material.map.dispose();
+      m.material.dispose();
+    }
+    if (m.geometry && !m.geometry.userData.keep) m.geometry.dispose();
+  }
   WORLD.dyn = [];
   const D = WORLD.dyn;
-  WORLD.player = add(figMesh('page'), D); WORLD.player.material.visible = false; WORLD.pspr = sprEntry('page', D);
+  WORLD.player = add(figMesh('page'), D); WORLD.pspr = sprEntry('page', D); WORLD.player.material.visible = !WORLD.pspr;
   WORLD.guards = L.D.guards.map(Gd => {
-    const mesh = add(figMesh(Gd.type), D), cone = add(coneMesh(), D); mesh.material.visible = false; const spE = sprEntry(Gd.role || Gd.type, D);
+    const mesh = add(figMesh(Gd.type), D), cone = add(coneMesh(), D); const spE = sprEntry(Gd.role || Gd.type, D); mesh.material.visible = !spE;
     const icon = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: ICONS.sus, depthTest: false, transparent: true })), D); icon.scale.set(0.8, 0.8, 1); icon.renderOrder = 5; icon.visible = false;
     return { mesh, cone, icon, spE, bob: Math.random() * 6, type: Gd.type, state: '' };
   });
@@ -4946,9 +4995,7 @@ function buildDynamic(L) {
   if (L.exit) {
     const ring = add(new THREE.Mesh(new THREE.RingGeometry(0.5, 0.72, 32), new THREE.MeshBasicMaterial({ color: 0xC9A227, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide })), D);
     ring.rotation.x = -Math.PI / 2; ring.position.set(L.exit.x, 0.05, L.exit.z);
-    const bc = document.createElement('canvas'); bc.width = 4; bc.height = 64; const g = bc.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,220,120,0)'); gr.addColorStop(1, 'rgba(255,220,120,1)'); g.fillStyle = gr; g.fillRect(0, 0, 4, 64);
-    const tx = new THREE.CanvasTexture(bc);
-    const beam = add(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 6, 16, 1, true), new THREE.MeshBasicMaterial({ map: tx, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, opacity: 0.5, fog: false })), D);
+    const beam = add(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 6, 16, 1, true), new THREE.MeshBasicMaterial({ map: EXIT_TEX, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, opacity: 0.5, fog: false })), D);
     beam.position.set(L.exit.x, 3, L.exit.z);
     WORLD.exit = { ring, beam };
   }
@@ -4993,7 +5040,8 @@ function resetDynamic(S) {
 // ---------------------------------------------------------------------------
 // Particles
 // ---------------------------------------------------------------------------
-const PART = { n: SET.quality === 'low' ? 500 : 1000, i: 0 };
+const PART = { n: SET.quality === 'low' ? 500 : 1000, cap: SET.quality === 'low' ? 500 : 1000, i: 0, dirty: false, colorDirty: false };
+const emitCol = new THREE.Color();
 (function buildParticles() {
   const n = PART.n; PART.vel = new Float32Array(n * 3); PART.life = new Float32Array(n); PART.max = new Float32Array(n); PART.grav = new Float32Array(n); PART.a0 = new Float32Array(n); PART.s0 = new Float32Array(n);
   const p = new Float32Array(n * 3).fill(0); for (let k = 0; k < n; k++) p[k * 3 + 1] = -999;
@@ -5001,20 +5049,33 @@ const PART = { n: SET.quality === 'low' ? 500 : 1000, i: 0 };
   scene.add(PART.pts);
 })();
 function emit(x, y, z, vx, vy, vz, life, size, color, alpha, grav = 0) {
-  const k = PART.i; PART.i = (PART.i + 1) % PART.n; const g = PART.pts.geometry, c = col(color);
-  g.attributes.position.array.set([x, y, z], k * 3); g.attributes.color.array.set([c.r, c.g, c.b], k * 3);
-  PART.vel.set([vx, vy, vz], k * 3); PART.life[k] = life; PART.max[k] = life; PART.grav[k] = grav; PART.a0[k] = alpha; PART.s0[k] = size;
+  const cap = PART.cap || PART.n;
+  const k = PART.i % cap; PART.i = (k + 1) % cap; const g = PART.pts.geometry;
+  emitCol.set(color);
+  const pos = g.attributes.position.array, clr = g.attributes.color.array, k3 = k * 3;
+  pos[k3] = x; pos[k3 + 1] = y; pos[k3 + 2] = z;
+  clr[k3] = emitCol.r; clr[k3 + 1] = emitCol.g; clr[k3 + 2] = emitCol.b;
+  PART.vel[k3] = vx; PART.vel[k3 + 1] = vy; PART.vel[k3 + 2] = vz;
+  PART.life[k] = life; PART.max[k] = life; PART.grav[k] = grav; PART.a0[k] = alpha; PART.s0[k] = size;
+  PART.dirty = PART.colorDirty = true;
 }
 function updateParticles(dt) {
   const g = PART.pts.geometry, p = g.attributes.position.array, s = g.attributes.size.array, a = g.attributes.alpha.array;
+  let any = PART.dirty;
   for (let k = 0; k < PART.n; k++) {
-    if (PART.life[k] <= 0) { if (a[k] !== 0) { a[k] = 0; s[k] = 0; } continue; }
+    if (PART.life[k] <= 0) { if (a[k] !== 0) { a[k] = 0; s[k] = 0; any = true; } continue; }
+    any = true;
     PART.life[k] -= dt; const u = PART.life[k] / PART.max[k];
-    PART.vel[k * 3 + 1] -= PART.grav[k] * dt;
-    p[k * 3] += PART.vel[k * 3] * dt; p[k * 3 + 1] += PART.vel[k * 3 + 1] * dt; p[k * 3 + 2] += PART.vel[k * 3 + 2] * dt;
+    const k3 = k * 3;
+    PART.vel[k3 + 1] -= PART.grav[k] * dt;
+    p[k3] += PART.vel[k3] * dt; p[k3 + 1] += PART.vel[k3 + 1] * dt; p[k3 + 2] += PART.vel[k3 + 2] * dt;
     a[k] = PART.a0[k] * Math.min(1, u * 3) * Math.min(1, (1 - u) * 8); s[k] = PART.s0[k] * (0.6 + 0.4 * u);
   }
-  g.attributes.position.needsUpdate = true; g.attributes.size.needsUpdate = true; g.attributes.alpha.needsUpdate = true; g.attributes.color.needsUpdate = true;
+  if (any) {
+    g.attributes.position.needsUpdate = true; g.attributes.size.needsUpdate = true; g.attributes.alpha.needsUpdate = true;
+    if (PART.colorDirty) { g.attributes.color.needsUpdate = true; PART.colorDirty = false; }
+    PART.dirty = false;
+  }
 }
 // Adim Sesi Halkasi: a step ring is fainter than a vase or pebble; with reduced motion rings do not grow, they only fade
 const RMQ = matchMedia('(prefers-reduced-motion: reduce)');
@@ -5073,12 +5134,14 @@ function findAutoAimTarget(S = G.S) {
 
     let score = 1000;
     let distractorFound = false;
+    let noiseProbe = null;
 
     for (let k = 0; k < guards.length; k++) {
       const g = guards[k];
       const dg = Math.hypot(nx - g.x, nz - g.z);
       if (dg <= 7.2 && dg >= 1.2) {
-        if (C.hears(S, { x: nx, z: nz, r: 7.5 }, g.x, g.z)) {
+        if (!noiseProbe) noiseProbe = { x: nx, z: nz, r: 7.5 };
+        if (C.hears(S, noiseProbe, g.x, g.z)) {
           const guardWeight = k * 12;
           const s = guardWeight + dg * 1.5 - (dp * 0.4);
           if (s < score) {
@@ -5238,10 +5301,17 @@ canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointerc
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('wheel', e => { CAM.dist = clamp(CAM.dist * (1 + Math.sign(e.deltaY) * 0.1), 9, 28); e.preventDefault(); }, { passive: false });
 addEventListener('keydown', e => {
+  if (document.querySelector('.arena-modal')) return;
   if (e.repeat && !['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) return;
   audioInit();
   const playing = G.screen === 'play' && !G.paused;
-  if (e.code === 'KeyP' || e.code === 'Escape') { if (!$('news').hidden) closeNews(); else if (!$('settings').hidden) closeSettings(); else if (G.screen === 'play') togglePause(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') {
+    if (!$('news').hidden) closeNews();
+    else if (!$('settings').hidden) closeSettings();
+    else if (e.code === 'Escape' && G.screen === 'map') toTitle();
+    else if (G.screen === 'play') togglePause();
+    return;
+  }
   if (e.code === 'KeyM') { SET.musicOn = !SET.musicOn; saveSettings(); auVolumes(); toast(t(SET.musicOn ? 'musicOn' : 'musicOff'), 'info'); return; }
   if (e.code === 'KeyX') { SET.sfxOn = !SET.sfxOn; saveSettings(); auVolumes(); toast(t(SET.sfxOn ? 'sfxOn' : 'sfxOff'), 'info'); return; }
   if (e.code === 'KeyL') { setLang(SET.lang === 'tr' ? 'en' : 'tr'); return; }
@@ -5257,9 +5327,10 @@ addEventListener('keydown', e => {
   }
 });
 addEventListener('keyup', e => KEYS.delete(e.code));
-addEventListener('blur', () => KEYS.clear());
+addEventListener('blur', () => { KEYS.clear(); INP.run = false; if ($('t-run')) $('t-run').classList.remove('on'); });
 // touch: stick and buttons
-function showTouch() { if (INP.touch) return; INP.touch = true; if (G.screen === 'play') $('touch').hidden = false; }
+const hasTouch = matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && Math.min(innerWidth, innerHeight) <= 1024);
+function showTouch() { INP.touch = true; if (G.screen === 'play') $('touch').hidden = false; }
 (function touchSetup() {
   const st = $('stick'), kn = $('knob'); let id = null, cx = 0, cy = 0;
   st.addEventListener('pointerdown', e => { audioInit(); id = e.pointerId; const r = st.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; st.setPointerCapture(id); mv(e); e.stopPropagation(); });
@@ -5285,8 +5356,18 @@ function showTouch() { if (INP.touch) return; INP.touch = true; if (G.screen ===
   });
   tap($('t-pause2'), () => togglePause());
   const run = $('t-run');
-  run.addEventListener('pointerdown', e => { e.preventDefault(); INP.run = true; run.classList.add('on'); });
-  for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) run.addEventListener(ev, () => { INP.run = false; run.classList.remove('on'); });
+  let runId = null;
+  run.addEventListener('pointerdown', e => {
+    audioInit(); e.preventDefault(); runId = e.pointerId; INP.run = true; run.classList.add('on');
+    try { run.setPointerCapture(runId); } catch (err) { /* synthetic pointer */ }
+  });
+  const stopRun = e => {
+    if (runId !== null && e && e.pointerId !== undefined && e.pointerId !== runId) return;
+    runId = null; INP.run = false; run.classList.remove('on');
+  };
+  run.addEventListener('pointerup', stopRun);
+  run.addEventListener('pointercancel', stopRun);
+  run.addEventListener('lostpointercapture', stopRun);
 })();
 // HUD layout: publish the top bar's bottom edge as --tbh so the phone CSS can place the objectives panel below it
 if (window.ResizeObserver) {
@@ -5442,12 +5523,16 @@ function updateTutBanner() {
   if (!b) return;
   if (G.screen !== 'play' || G.idx !== -1) { b.hidden = true; return; }
   const s = G.tutStep || 1;
-  const icons = ['', 'i-crouch', 'i-pebble', 'i-hand', 'i-gate'];
-  const icon = icons[s] || 'i-star';
-  const touchKeys = ['', `[${t('crouchS')}]`, `[${t('throwS')}]`, `[${t('useS')}]`, t('tutStep4Key')];
-  const deskKeys = ['', '<kbd>C</kbd>', '<kbd>Q</kbd>', '<kbd>E</kbd>', t('tutStep4Key')];
-  const keyLabel = INP.touch ? touchKeys[s] : deskKeys[s];
-  b.innerHTML = `<span class="tut-step">${t('tutStep', { s })}</span><svg class="tut-icon"><use href="#${icon}"/></svg><span>${t('tutStep' + s)} &middot; <strong style="color:var(--gold-bright)">${keyLabel}</strong></span>`;
+  const key = `${s}|${INP.touch ? 1 : 0}|${SET.lang}`;
+  if (b.dataset.k !== key) {
+    b.dataset.k = key;
+    const icons = ['', 'i-crouch', 'i-pebble', 'i-hand', 'i-gate'];
+    const icon = icons[s] || 'i-star';
+    const touchKeys = ['', `[${t('crouchS')}]`, `[${t('throwS')}]`, `[${t('useS')}]`, t('tutStep4Key')];
+    const deskKeys = ['', '<kbd>C</kbd>', '<kbd>Q</kbd>', '<kbd>E</kbd>', t('tutStep4Key')];
+    const keyLabel = INP.touch ? touchKeys[s] : deskKeys[s];
+    b.innerHTML = `<span class="tut-step">${t('tutStep', { s })}</span><svg class="tut-icon"><use href="#${icon}"/></svg><span>${t('tutStep' + s)} &middot; <strong style="color:var(--gold-bright)">${keyLabel}</strong></span>`;
+  }
   b.hidden = false;
 }
 function updateTutorialFlow(S, dt) {
@@ -5494,7 +5579,7 @@ function toast(msg, kind = 'info', ms = 2600) {
   const d = document.createElement('div'); d.className = 'toast glass ' + kind; d.textContent = msg; box.appendChild(d);
   setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 320); }, ms);
 }
-let noteTimer = 0;
+let noteTimer = 0, fadeTimer = 0;
 function showNote(head, text, ms = 5200) {
   if (G.simming) return;
   $('note-h').textContent = head; $('note-p').textContent = text; $('note').hidden = false; clearTimeout(noteTimer);
@@ -5502,13 +5587,20 @@ function showNote(head, text, ms = 5200) {
 }
 function starSvg(on, cls = '') { return `<svg class="${on ? 'on' : ''} ${cls}"><use href="#i-star"/></svg>`; }
 function show(id, on) { $(id).hidden = !on; }
-function hideAll() { for (const id of ['title', 'mapscr', 'pause', 'settings', 'news', 'result', 'endscr', 'hud', 'touch']) show(id, false); $('note').hidden = true; $('prompt').hidden = true; if ($('tut-banner')) $('tut-banner').hidden = true; }
+function hideAll() {
+  for (const id of ['title', 'mapscr', 'pause', 'settings', 'news', 'result', 'endscr', 'hud', 'touch']) show(id, false);
+  clearTimeout(noteTimer); $('note').hidden = true; $('prompt').hidden = true;
+  if ($('tut-banner')) $('tut-banner').hidden = true;
+  clearTimeout(fadeTimer); $('fade').classList.remove('on');
+  $('redflash').className = 'redflash';
+}
 function applyTexts() {
   document.documentElement.lang = SET.lang;
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
   for (const el of document.querySelectorAll('[data-tt]')) { el.title = t(el.dataset.tt); el.setAttribute('aria-label', t(el.dataset.tt)); }
   $('b-lang').textContent = SET.lang === 'tr' ? 'EN' : 'TR';
-  $('ver').textContent = 'v' + VERSION + ' · ' + (SET.lang === 'tr' ? VERSION_DATE : 'Nov 2026'); if (!$('news').hidden) fillNews();
+  $('ver').textContent = 'v' + VERSION + ' · ' + (SET.lang === 'tr' ? VERSION_DATE : VERSION_DATE_EN); if (!$('news').hidden) fillNews();
+  G._starKey = -1;
   for (const s of ['seg-lang', 'seg-lang2']) for (const b of $(s).children) b.classList.toggle('on', b.dataset.l === SET.lang);
   for (const b of $('seg-q').children) b.classList.toggle('on', b.dataset.q === SET.quality);
   if ($('seg-onehand')) for (const b of $('seg-onehand').children) b.classList.toggle('on', (b.dataset.oh === 'on') === !!SET.oneHand);
@@ -5525,13 +5617,16 @@ function applyTexts() {
 function setLang(l) { SET.lang = l; saveSettings(); applyTexts(); }
 function setQuality(q) {
   SET.quality = q; saveSettings();
+  document.body.classList.toggle('low-q', q === 'low');
+  PART.cap = q === 'low' ? Math.min(PART.n, 500) : PART.n;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, q === 'low' ? 1 : 1.5)); renderer.setSize(innerWidth, innerHeight); if (FX) FX.setSize(innerWidth, innerHeight); attachPerf();
+  if (FX && !(FX.info && FX.info.mod === 'kapali')) renderer.domElement.style.filter = (q === 'low' || !FX.composer) ? FX_CSS_GRADE : '';
   moonL.castShadow = q !== 'low'; renderer.shadowMap.enabled = q !== 'low';
   scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
   applyTexts();
 }
 function fillNews() {
-  const m = Math.floor(STATS.sec / 60), tm = m >= 60 ? Math.floor(m / 60) + ' sa ' + (m % 60) + ' dk' : m + ' dk';
+  const m = Math.floor(STATS.sec / 60), tm = m >= 60 ? `${Math.floor(m / 60)} ${t('unitH')} ${m % 60} ${t('unitM')}` : `${m} ${t('unitM')}`;
   $('book-kv').innerHTML = [[STATS.caught, 'stCaught'], [STATS.pebbles, 'stPebble'], [STATS.snuffed, 'stSnuff'], [tm, 'stTime']].map(([v, k]) => `<div><b>${v}</b><span>${t(k)}</span></div>`).join('');
   let rows = '';
   for (let i = 0; i < NM; i++) {
@@ -5540,7 +5635,7 @@ function fillNews() {
     rows += `<tr><td>${i + 1}. ${mName(i)}</td><td class="r">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</td><td class="r">${PROG.times[i] ? fmtT(PROG.times[i]) : '-'}</td></tr>`;
   }
   $('book-tbl').innerHTML = rows || `<tr><td>${t('bookNone')}</td></tr>`;
-  $('news-ver').textContent = 'v' + VERSION + ' · ' + (SET.lang === 'tr' ? VERSION_DATE : 'Nov 2026');
+  $('news-ver').textContent = 'v' + VERSION + ' · ' + (SET.lang === 'tr' ? VERSION_DATE : VERSION_DATE_EN);
   $('news-list').innerHTML = [1, 2, 3, 4].map(k => `<li>${t('news' + k)}</li>`).join('');
 }
 function openNews() { saveStats(); show('news', true); fillNews(); $('b-newsclose').focus(); }
@@ -5650,9 +5745,9 @@ function startMission(i) { if (glFail) return;
   if (!WORLD.level || WORLD.level.idx !== i) buildLevel(S.L);
   resetDynamic(S); applySky('night', 0);
   G.bot = FLAG.auto ? C.makeBot() : null; G.screen = 'play'; G.paused = false; G.resultT = 0; G.acc = 0; G.hud = 0;
-  INP.crouchT = false; $('t-crouch').classList.remove('on'); KEYS.clear();
+  INP.crouchT = false; $('t-crouch').classList.remove('on'); INP.run = false; $('t-run').classList.remove('on'); KEYS.clear(); G._starKey = -1;
   CAM.tx = S.p.x; CAM.tz = S.p.z; CAM.yaw = 0; CAM.pitch = 1.05;
-  show('hud', true); if (INP.touch) show('touch', true);
+  show('hud', true); if (INP.touch || (!FLAG.auto && hasTouch)) showTouch();
   if (i === -1) {
     $('h-mission').textContent = '0 · ' + t('tutName');
     buildObjectives();
@@ -5693,7 +5788,7 @@ function togglePause(force) {
   G.paused = force != null ? force : !G.paused;
   show('pause', G.paused); if (!G.paused) show('settings', false);
   if (G.paused) $('b-resume').focus(); else canvas.focus();
-  KEYS.clear();
+  KEYS.clear(); INP.run = false; if ($('t-run')) $('t-run').classList.remove('on');
 }
 function showResult() {
   const S = G.S, R = S.result, i = G.idx;
@@ -5737,7 +5832,8 @@ function fillResult() {
     $('r-stars').innerHTML = [true, true, true].map(s => starSvg(R.ok ? s : false)).join('');
     $('r-sub').textContent = R.ok ? t('tutCompleteSub') : t('res_failSub');
     const ln = (ok, icon, txt) => `<div class="${ok ? 'y' : 'n'}"><svg><use href="#${ok ? 'i-check' : 'i-x'}"/></svg><svg style="color:var(--gold2)"><use href="#${icon}"/></svg>${txt}</div>`;
-    $('r-slist').innerHTML = ln(true, 'i-crouch', t('tutStep1')) + ln(true, 'i-pebble', t('tutStep2')) + ln(true, 'i-hand', t('tutStep3'));
+    const step = G.tutStep || 1;
+    $('r-slist').innerHTML = ln(R.ok || step > 1, 'i-crouch', t('tutStep1')) + ln(R.ok || step > 2, 'i-pebble', t('tutStep2')) + ln(R.ok || step > 3, 'i-hand', t('tutStep3'));
     $('r-kv').innerHTML = `<div><b>${fmtT(R.time)}</b><span>${t('kv_time')}</span></div><div><b>${R.alerts}</b><span>${t('kv_alerts')}</span></div><div><b>${R.caught}</b><span>${t('kv_caught')}</span></div><div><b>${PROG.tutDone ? '1' : '0'}/1</b><span>${t('tutPart')}</span></div>`;
     $('r-rec').hidden = true;
     $('b-next').hidden = !R.ok;
@@ -5816,7 +5912,11 @@ function updateHUD(dt) {
   const left = S.limit - S.t;
   $('h-dawn').textContent = fmtT(left); $('h-dawn').classList.toggle('warn', left < 60);
   const optOk = S.L.D.opt === 'ghost' ? S.ghostOk : S.optGot;
-  $('h-stars').innerHTML = starSvg(S.unseen, S.unseen ? '' : 'lost') + starSvg(S.t <= S.par, S.t <= S.par ? '' : 'lost') + starSvg(optOk, S.L.D.opt === 'ghost' && !optOk ? 'lost' : '');
+  const starKey = (S.unseen ? 1 : 0) | ((S.t <= S.par) ? 2 : 0) | (optOk ? 4 : 0) | (S.L.D.opt === 'ghost' ? 8 : 0);
+  if (G._starKey !== starKey) {
+    G._starKey = starKey;
+    $('h-stars').innerHTML = starSvg(S.unseen, S.unseen ? '' : 'lost') + starSvg(S.t <= S.par, S.t <= S.par ? '' : 'lost') + starSvg(optOk, S.L.D.opt === 'ghost' && !optOk ? 'lost' : '');
+  }
   const P = S.p, hid = P.hidden >= 0, v = hid ? 0 : clamp(P.vis, 0, 1);
   const open = hid ? 0 : 0.22 + 0.78 * v; $('lid-t').style.transform = `translateY(${-21 * open}px)`; $('lid-b').style.transform = `translateY(${21 * open}px)`;
   $('eye-iris').setAttribute('fill', v < 0.28 ? '#3f5d9c' : v < 0.55 ? '#b9a25a' : '#ffb547');
@@ -5862,7 +5962,7 @@ function handleEvents(S) {
       case 'alert': if (!quiet && !e.called) { SFX.shout(panOf(g.x, g.z)); const gl = g ? `[${guardLabel(g)}] ` : ''; toast(gl + '“' + pick(t('alert')) + '”', 'bad', 2200); } break;
       case 'call': if (!quiet) { const gl = g ? `[${guardLabel(g)}] ` : ''; toast(gl + '“' + t('call') + '”', 'bad', 2000); } break;
       case 'meow': if (!quiet) { SFX.meow(panOf(g.x, g.z)); toast(t('meow'), 'bad', 2200); } break;
-      case 'caught': STATS.caught++; saveStats(); if (!quiet) { shake(0.7, 0.5); buzz([70, 40, 110]); SFX.caught(); const msg = g ? t('caughtWho', { g: guardLabel(g) }) : t('caught'); toast(msg, 'bad', 2800); $('fade').classList.add('on'); setTimeout(() => $('fade').classList.remove('on'), 1500); } break;
+      case 'caught': STATS.caught++; saveStats(); if (!quiet) { shake(0.7, 0.5); buzz([70, 40, 110]); SFX.caught(); const msg = g ? t('caughtWho', { g: guardLabel(g) }) : t('caught'); toast(msg, 'bad', 2800); $('fade').classList.add('on'); clearTimeout(fadeTimer); fadeTimer = setTimeout(() => $('fade').classList.remove('on'), 1500); } break;
       case 'respawn': resetDynamicSoft(S); break;
       case 'checkpoint': if (!quiet) { SFX.checkpoint(); toast(t('cp'), 'good', 1800); } break;
       case 'need': if (!quiet) toast(t(S.idx === 8 ? 'needKey' : 'need'), 'bad', 2000); break;
@@ -5902,18 +6002,28 @@ function resetDynamicSoft(S) { bakeGlow(S); }
 // Per-frame visuals
 // ---------------------------------------------------------------------------
 const tmpC = new THREE.Color(), STATECOL = { patrol: [0.55, 0.85, 1], return: [0.55, 0.85, 1], sus: [1, 0.82, 0.25], search: [1, 0.66, 0.2], alert: [1, 0.25, 0.2] };
+const AUTO_AIM_CACHE = { t: -99, S: null, px: 0, pz: 0, tgt: null };
 function updateCone(V, g, S) {
+  if (V.cx === g.x && V.cz === g.z && V.ch === g.h && V.cs === g.state) return;
+  V.cx = g.x; V.cz = g.z; V.ch = g.h; V.cs = g.state;
   const T = C.GT[g.type], L = S.L, pos = V.cone.geometry.attributes.position.array, cl = V.cone.geometry.attributes.color.array;
   const mul = g.state === 'alert' ? 1.35 : g.state === 'sus' ? 1.12 : 1, r1 = (T.near + (T.far - T.near) * 0.15) * mul, r2 = T.far * mul, fov = T.fov * D2R;
   const sc = STATECOL[g.state] || STATECOL.patrol, aBoost = g.state === 'alert' ? 1.3 : 1;
-  pos[0] = g.x; pos[1] = 0.06; pos[2] = g.z; cl.set([sc[0], sc[1], sc[2], 0.36 * aBoost], 0);
+  const sc0 = sc[0], sc1 = sc[1], sc2 = sc[2], a1 = 0.27 * aBoost, a2 = 0.075 * aBoost;
+  pos[0] = g.x; pos[1] = 0.06; pos[2] = g.z;
+  cl[0] = sc0; cl[1] = sc1; cl[2] = sc2; cl[3] = 0.36 * aBoost;
   const R = CONE_K + 1;
   for (let k = 0; k <= CONE_K; k++) {
     const a = g.h - fov + 2 * fov * k / CONE_K, dx = Math.cos(a), dz = Math.sin(a);
     let hit = r2; for (let s = 0.4; s < r2; s += 0.3) { const ci = C.cellAt(L, g.x + dx * s, g.z + dz * s); if (ci < 0 || L.tall[ci]) { hit = s; break; } }
     const i1 = 1 + k, i2 = i1 + R, i3 = i2 + R, ra = Math.min(r1, hit), rb = Math.min(r2 * 0.86, hit), rc = Math.min(r2, hit);
-    pos.set([g.x + dx * ra, 0.06, g.z + dz * ra], i1 * 3); pos.set([g.x + dx * rb, 0.06, g.z + dz * rb], i2 * 3); pos.set([g.x + dx * rc, 0.06, g.z + dz * rc], i3 * 3);
-    cl.set([sc[0], sc[1], sc[2], 0.27 * aBoost], i1 * 4); cl.set([sc[0], sc[1], sc[2], 0.075 * aBoost], i2 * 4); cl.set([sc[0], sc[1], sc[2], 0.0], i3 * 4);
+    const p1 = i1 * 3, p2 = i2 * 3, p3 = i3 * 3, c1 = i1 * 4, c2 = i2 * 4, c3 = i3 * 4;
+    pos[p1] = g.x + dx * ra; pos[p1 + 1] = 0.06; pos[p1 + 2] = g.z + dz * ra;
+    pos[p2] = g.x + dx * rb; pos[p2 + 1] = 0.06; pos[p2 + 2] = g.z + dz * rb;
+    pos[p3] = g.x + dx * rc; pos[p3 + 1] = 0.06; pos[p3 + 2] = g.z + dz * rc;
+    cl[c1] = sc0; cl[c1 + 1] = sc1; cl[c1 + 2] = sc2; cl[c1 + 3] = a1;
+    cl[c2] = sc0; cl[c2 + 1] = sc1; cl[c2 + 2] = sc2; cl[c2 + 3] = a2;
+    cl[c3] = sc0; cl[c3 + 1] = sc1; cl[c3 + 2] = sc2; cl[c3 + 3] = 0.0;
   }
   V.cone.geometry.attributes.position.needsUpdate = true; V.cone.geometry.attributes.color.needsUpdate = true;
 }
@@ -5972,7 +6082,11 @@ function render(dt) {
         WORLD.reticle.visible = d > 0.8;
       }
     } else if (isAutoAim) {
-      const tgt = findAutoAimTarget(S);
+      if (AUTO_AIM_CACHE.S !== S || T - AUTO_AIM_CACHE.t >= 0.18 || Math.hypot(P.x - AUTO_AIM_CACHE.px, P.z - AUTO_AIM_CACHE.pz) > 0.6) {
+        AUTO_AIM_CACHE.S = S; AUTO_AIM_CACHE.t = T; AUTO_AIM_CACHE.px = P.x; AUTO_AIM_CACHE.pz = P.z;
+        AUTO_AIM_CACHE.tgt = findAutoAimTarget(S);
+      }
+      const tgt = AUTO_AIM_CACHE.tgt;
       if (tgt) {
         WORLD.reticle.position.set(tgt.x, 0.08, tgt.z);
         const pulse = 1.0 + 0.08 * Math.sin(T * 8);
@@ -6015,7 +6129,7 @@ function render(dt) {
   PART.pts.material.uniforms.scale.value = WORLD.flames ? renderer.domElement.height / (2 * Math.tan(camera.fov * D2R / 2)) : 400;
   if (WORLD.flames) WORLD.flames.material.uniforms.scale.value = PART.pts.material.uniforms.scale.value;
   WORLD.shoreLights.material.uniforms.scale.value = PART.pts.material.uniforms.scale.value;
-  if (FX) FX.render(); else renderer.render(scene, camera);
+  if (FX && SET.quality !== 'low') FX.render(); else renderer.render(scene, camera);
   DBG.calls = renderer.info.render.calls; DBG.tris = renderer.info.render.triangles;
 }
 
@@ -6050,7 +6164,13 @@ $('b-pause').addEventListener('click', () => { audioInit(); togglePause(); });
 $('b-sound').addEventListener('click', () => { audioInit(); SET.muted = !SET.muted; saveSettings(); auVolumes(); toast(t(SET.muted ? 'soundOff' : 'soundOn'), 'info'); });
 $('b-lang').addEventListener('click', () => setLang(SET.lang === 'tr' ? 'en' : 'tr'));
 for (const s of ['seg-lang', 'seg-lang2']) $(s).addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.l); });
-$('seg-q').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setQuality(b.dataset.q); });
+$('seg-q').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  setQuality(b.dataset.q);
+  // Shared ArenaCore tier (same origin as the other games): synced only on an explicit choice, never at boot or via ?low;
+  // 'high' keeps the tier detected at load (e.g. 'orta' on Intel) instead of forcing the heaviest one.
+  if (!FLAG.nosave && !FLAG.auto) try { const k = FX && FX.info && FX.info.kalite; localStorage.setItem('arena.core.kalite', JSON.stringify(b.dataset.q === 'low' ? 'dusuk' : (k && k !== 'dusuk' ? k : 'orta'))); } catch (err) { /* private mode */ }
+});
 if ($('seg-onehand')) $('seg-onehand').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { SET.oneHand = b.dataset.oh === 'on'; saveSettings(); applyTexts(); } });
 $('b-full').addEventListener('click', () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) { /* not allowed */ } });
 for (const [id, key] of [['r-master', 'master'], ['r-music', 'music'], ['r-sfx', 'sfx']]) $(id).addEventListener('input', e => { SET[key] = +e.target.value; saveSettings(); auVolumes(); });
