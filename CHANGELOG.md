@@ -1,5 +1,15 @@
 # Değişiklik günlüğü
 
+## v1.3 · Aralık 2026
+
+Oyunun kuralları, görevleri, muhafız yapay zekası, puanlama ve mevcut kayıt verisi değişmedi. Aşağıdakiler eklentidir; yeni kayıt anahtarı yalnızca `arena.topkapi.records`.
+
+### Yeni
+- **Kişisel rekorlar:** her görev için en iyi süre, en az alarm ve en az yakalanma saklanır. Görev özetinde "Rekor" satırı, sonuç ekranında "En iyi" satırı görünür; bir rekor kırılınca sonuç ekranında haber verilir (ilk bitiriş taban olur, rekor sayılmaz). Günün Meydan Okuması rekorları etkilemez.
+- **Gece Nişanları:** sessiz bitiriş, üç yıldız, 5 / 9 görev, 25 fener, 50 taş. Gece Defteri'nde listelenir; yeni nişan sonuç ekranında bildirilir. Yeni etkileri hareketi azalt ayarında animasyonsuzdur.
+- **Hızlı yeniden başlatma:** oyun sırasında `R` tuşuna iki kez bas (yanlışlıkla basmaya karşı ilk basışta uyarı çıkar); sonuç ekranında `R` ile görev yeniden başlar.
+- Sürüm etiketi v1.3, Yenilikler penceresi TR + EN güncellendi.
+
 ## v1.2 · Aralık 2026
 
 Oyunun kuralları, görevleri, muhafız yapay zekası, oyun dengesi ve mevcut kayıt verisi (`localStorage` anahtarları) korunmuştur.

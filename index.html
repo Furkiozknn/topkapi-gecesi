@@ -1029,6 +1029,16 @@ input[type=range] {
 #news td { padding: 4px 6px; border-bottom: 1px solid var(--line2); }
 #news td.r { text-align: right; white-space: nowrap; color: var(--gold3); }
 #news .ver { font-size: 12px; color: var(--ink2); }
+#news .achgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+#news .achgrid div { border: 1px solid var(--line2); border-radius: 6px; padding: 6px 8px; background: rgba(5, 14, 34, 0.4); }
+#news .achgrid div.on { border-color: var(--gold2); }
+#news .achgrid b { display: block; font-size: calc(13px * var(--arena-text-scale, 1)); color: var(--ink2); }
+#news .achgrid div.on b { color: var(--gold3); }
+#news .achgrid span { font-size: calc(11px * var(--arena-text-scale, 1)); color: var(--ink2); }
+@media (max-width: 420px) { #news .achgrid { grid-template-columns: 1fr; } }
+.pop { animation: recpop 0.6s ease-out; }
+@keyframes recpop { 0% { transform: scale(0.85); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
 @media (max-width: 420px) { #news .bookkv { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 760px) {
   .title .links { gap: 0 2px; font-size: 12px; }
@@ -2682,6 +2692,8 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test,
     <h2 id="news-h" data-t="book"></h2>
     <div class="bookkv" id="book-kv"></div>
     <table id="book-tbl"></table>
+    <h3 data-t="achH"></h3>
+    <div class="achgrid" id="book-ach"></div>
     <h3 data-t="newsH"></h3>
     <div class="ver" id="news-ver"></div>
     <ul id="news-list"></ul>
@@ -2713,6 +2725,8 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test,
     <div class="slist" id="r-slist"></div>
     <div class="kv" id="r-kv"></div>
     <div class="rec" id="r-rec" hidden></div>
+    <div class="rsub" id="r-pb" hidden></div>
+    <div class="rec" id="r-ach" hidden></div>
     <div class="rsub" id="r-daily" hidden></div>
     <div class="row" style="justify-content:flex-end">
       <button class="btn" id="b-rmap"><svg><use href="#i-map"/></svg><span data-t="palaceMap"></span></button>
@@ -3796,9 +3810,47 @@ const settings = SET;
 window.settings = SET;
 const PROG = load('save', { stars: [], done: [], last: 0, times: [], tutDone: false, actions: { crouch: false, pebble: false, hide: false } });
 const BEST = load('best', { stars: 0, missions: 0 });
-const VERSION = '1.2', VERSION_DATE = 'Aralık 2026', VERSION_DATE_EN = 'Dec 2026';
+const VERSION = '1.3', VERSION_DATE = 'Aralık 2026', VERSION_DATE_EN = 'Dec 2026';
 const STATS = load('stats', { caught: 0, pebbles: 0, snuffed: 0, sec: 0 });   // v1.1: Gece Defteri (own key; old saves are untouched)
 const saveStats = () => store('stats', STATS);
+// v1.3: kişisel rekorlar ve Gece Nişanları. Kendi anahtarı: arena.topkapi.records (eski kayıtlara dokunmaz; eksikse boş başlar)
+const REC = load('records', { m: {}, ach: {}, runs: 0 });
+if (!REC.m || typeof REC.m !== 'object') REC.m = {};
+if (!REC.ach || typeof REC.ach !== 'object') REC.ach = {};
+const saveRec = () => store('records', REC);
+const ACH = [
+  { id: 'silent', ok: R => !!R && R.ok && R.alerts === 0 && R.caught === 0 },
+  { id: 'three', ok: () => (PROG.stars || []).some(s => Array.isArray(s) && s.length >= 3 && s.every(Boolean)) },
+  { id: 'half', ok: () => (PROG.done || []).filter(Boolean).length >= 5 },
+  { id: 'all', ok: () => (PROG.done || []).filter(Boolean).length >= 9 },
+  { id: 'lamp', ok: () => STATS.snuffed >= 25 },
+  { id: 'pebble', ok: () => STATS.pebbles >= 50 },
+];
+// Başarılı kampanya görevi sonrası: en iyi süre / en az alarm / en az yakalanma. İlk bitiriş "rekor" sayılmaz, taban olur.
+function recordRun(R, i) {
+  const k = String(i), tm = Math.round(R.time), o = REC.m[k], flags = { time: false, alerts: false, caught: false };
+  REC.runs = (REC.runs || 0) + 1;
+  if (!o || typeof o.t !== 'number') {
+    const pt = G.prevT || 0;   // eski kayıttaki süre (bu bitişten önce); bu bitiş onu geçtiyse rekor sayılır
+    REC.m[k] = { t: pt ? Math.min(pt, tm) : tm, a: R.alerts, c: R.caught, n: 1 };
+    if (pt && tm < pt) flags.time = true;
+  }
+  else {
+    if (tm < o.t) { flags.time = true; o.t = tm; }
+    if (R.alerts < o.a) { flags.alerts = true; o.a = R.alerts; }
+    if (R.caught < o.c) { flags.caught = true; o.c = R.caught; }
+    o.n = (o.n || 0) + 1;
+  }
+  saveRec();
+  return { b: REC.m[k], flags };
+}
+function checkAch(R) {
+  if (FLAG.auto) return [];
+  const got = [];
+  for (const a of ACH) if (!REC.ach[a.id] && a.ok(R)) { REC.ach[a.id] = 1; got.push(a.id); }
+  if (got.length) saveRec();
+  return got;
+}
 const SHAKE = { t: 0, d: 0.4, a: 0 };
 function shake(a, d) { if (RM_ON || FLAG.auto) return; SHAKE.a = a; SHAKE.d = SHAKE.t = d; }
 function buzz(p) { try { if (!FLAG.auto && navigator.vibrate) navigator.vibrate(p); } catch (e) { /* not supported */ } }
@@ -3885,6 +3937,18 @@ const I18N = {
     tutStep1Done: 'Çömelme öğrenildi!', tutStep2Done: 'Taş atma öğrenildi!', tutStep3Done: 'Gizlenme öğrenildi!',
     tutStep: 'ADIM {s}/4', tutComplete: 'Eğitim Tamamlandı!', tutCompleteSub: 'Temel gizlilik hareketleri öğrenildi. 1. Görev açıldı.',
     startM1: '1. Göreve Başla', lockedTut: 'Kilitli: önce Görev 0’ı tamamla', actLocked: 'Bu hareket henüz açılmadı (Görev 0: Talim)',
+    news5: 'Kişisel rekorlar: her görevin en iyi süresi, en az alarmı ve en az yakalanması saklanır; görev özetinde ve sonuç ekranında görünür, rekor kırınca haber verilir.',
+    news6: 'Gece Nişanları: sessiz bitiriş, üç yıldız, fener ve taş ustalığı gibi 6 hedef Gece Defteri’nde birikir.',
+    news7: 'Hızlı yeniden başlatma: oyun sırasında R tuşuna iki kez bas; sonuç ekranında R ile tekrar dene.',
+    pbLine: 'En iyi: {t} · {a} alarm · {c} yakalanma', pbTime: 'Yeni en iyi süre!', pbAlerts: 'Yeni en az alarm!', pbCaught: 'Yeni en az yakalanma!',
+    recBest: 'Rekor', achH: 'Gece Nişanları', achNew: 'Yeni nişan',
+    ach_silent: 'Sessiz Gölge', achd_silent: 'Bir görevi alarm vermeden ve yakalanmadan bitir.',
+    ach_three: 'Üç Yıldız Ustası', achd_three: 'Bir görevde üç yıldızı da topla.',
+    ach_half: 'Yarı Yol', achd_half: '5 görevi tamamla.',
+    ach_all: 'Şafağa Yakın', achd_all: '9 görevin hepsini tamamla.',
+    ach_lamp: 'Fener Söndürücü', achd_lamp: 'Toplam 25 fener söndür.',
+    ach_pebble: 'Taş Ustası', achd_pebble: 'Toplam 50 taş at.',
+    restartConfirm: 'Yeniden başlatmak için R’ye tekrar bas',
   },
   en: {
     book: 'Night Ledger', more: 'More games', newsH: "What's new", stCaught: 'Times caught', stPebble: 'Pebbles thrown', stSnuff: 'Lanterns snuffed', stTime: 'Time in palace', unitH: 'h', unitM: 'm',
@@ -3937,6 +4001,18 @@ const I18N = {
     tutStep1Done: 'Crouch mastered!', tutStep2Done: 'Pebble throw mastered!', tutStep3Done: 'Hiding mastered!',
     tutStep: 'STEP {s}/4', tutComplete: 'Training Complete!', tutCompleteSub: 'Basic stealth techniques mastered. Mission 1 is now unlocked.',
     startM1: 'Start Mission 1', lockedTut: 'Locked: complete Mission 0 first', actLocked: 'Action not unlocked yet (Mission 0: Tutorial)',
+    news5: 'Personal records: each mission keeps its best time, fewest alarms and fewest catches; shown in the briefing and on the result screen, with a notice when you beat one.',
+    news6: 'Night Badges: 6 goals such as a silent clear, three stars, lamps and pebbles build up in the Night Ledger.',
+    news7: 'Quick restart: press R twice during play; press R on the result screen to retry.',
+    pbLine: 'Best: {t} · {a} alarms · {c} caught', pbTime: 'New best time!', pbAlerts: 'New fewest alarms!', pbCaught: 'New fewest catches!',
+    recBest: 'Record', achH: 'Night Badges', achNew: 'New badge',
+    ach_silent: 'Silent Shadow', achd_silent: 'Finish a mission with no alarms and no catches.',
+    ach_three: 'Three-Star Master', achd_three: 'Earn all three stars in one mission.',
+    ach_half: 'Halfway There', achd_half: 'Complete 5 missions.',
+    ach_all: 'Before Dawn', achd_all: 'Complete all 9 missions.',
+    ach_lamp: 'Lamp Snuffer', achd_lamp: 'Snuff 25 lamps in total.',
+    ach_pebble: 'Pebble Master', achd_pebble: 'Throw 50 pebbles in total.',
+    restartConfirm: 'Press R again to restart',
   },
 };
 function t(k, vars) {
@@ -5315,6 +5391,15 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyM') { SET.musicOn = !SET.musicOn; saveSettings(); auVolumes(); toast(t(SET.musicOn ? 'musicOn' : 'musicOff'), 'info'); return; }
   if (e.code === 'KeyX') { SET.sfxOn = !SET.sfxOn; saveSettings(); auVolumes(); toast(t(SET.sfxOn ? 'sfxOn' : 'sfxOff'), 'info'); return; }
   if (e.code === 'KeyL') { setLang(SET.lang === 'tr' ? 'en' : 'tr'); return; }
+  if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey && !e.altKey && $('settings').hidden && $('news').hidden) {
+    if (G.screen === 'result' && G.idx !== undefined && G.S) { SFX.click(); afterBreak(() => startMission(G.idx)); return; }
+    if (playing && !FLAG.auto) {
+      const now = performance.now();
+      if (now - (G.rT || 0) < 1600) { G.rT = 0; SFX.click(); startMission(G.idx); }
+      else { G.rT = now; toast(t('restartConfirm'), 'info', 1600); }
+      return;
+    }
+  }
   if (!playing) return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
   KEYS.add(e.code);
@@ -5636,7 +5721,8 @@ function fillNews() {
   }
   $('book-tbl').innerHTML = rows || `<tr><td>${t('bookNone')}</td></tr>`;
   $('news-ver').textContent = 'v' + VERSION + ' · ' + (SET.lang === 'tr' ? VERSION_DATE : VERSION_DATE_EN);
-  $('news-list').innerHTML = [1, 2, 3, 4].map(k => `<li>${t('news' + k)}</li>`).join('');
+  $('news-list').innerHTML = [5, 6, 7, 1, 2].map(k => `<li>${t('news' + k)}</li>`).join('');
+  $('book-ach').innerHTML = ACH.map(a => { const on = !!REC.ach[a.id]; return `<div class="${on ? 'on' : ''}"><b>${on ? '✓' : '–'} ${t('ach_' + a.id)}</b><span>${t('achd_' + a.id)}</span></div>`; }).join('');
 }
 function openNews() { saveStats(); show('news', true); fillNews(); $('b-newsclose').focus(); }
 function closeNews() { show('news', false); if (G.screen === 'title') $('b-book').focus(); }
@@ -5733,6 +5819,7 @@ function buildMap() {
     <li><svg style="color:${st[2] ? 'var(--gold2)' : 'var(--ink2)'}"><use href="#${optIcon}"/></svg>${t('opt_' + D.opt)}</li>
     <li><svg><use href="#i-pebble"/></svg>${t('pebblesN')} · ${missionGuardDesc(D)}</li></ul>
     <div class="row" style="margin-bottom:10px"><span style="color:var(--ink2);font-size:13px">${t('bestStars')}</span><span class="mstars">${[0, 1, 2].map(k => starSvg(st[k])).join('')}</span></div>
+    ${REC.m[i] && typeof REC.m[i].t === 'number' ? `<div class="row" style="margin-bottom:10px"><span style="color:var(--ink2);font-size:13px">${t('recBest')}</span><span style="color:var(--gold3);font-size:13px">${t('pbLine', { t: fmtT(REC.m[i].t), a: REC.m[i].a, c: REC.m[i].c }).replace(/^[^:]*:\s*/, '')}</span></div>` : ''}
     <div class="col"><button class="btn primary w" id="b-start" ${unl ? '' : 'disabled'}><svg><use href="#i-play"/></svg>${unl ? t('start') : lockMsg}</button>
     <button class="btn w" id="b-mback"><svg><use href="#i-home"/></svg>${t('mainMenu')}</button></div>`;
   $('b-start').addEventListener('click', () => { audioInit(); SFX.click(); startMission(G.sel); });
@@ -5795,7 +5882,7 @@ function showResult() {
   G.hud = 0; updateHUD(0); buildObjectives();
   G.screen = 'result'; show('touch', false); $('prompt').hidden = true;
   if ($('tut-banner')) $('tut-banner').hidden = true;
-  G.dailyRes = null;
+  G.dailyRes = null; G.rec = null; G.newAch = [];
   if (window.Arena && Arena.complete) Arena.complete({ mount: $('result').querySelector('.panel') });   // arena-kit v1.1: topkapi-gecesi/complete + one-tap 👍/👎 (nothing on ?auto)
   if (i === -1) {
     if (R && R.ok) {
@@ -5813,6 +5900,7 @@ function showResult() {
   if (R.ok) { arenaAward('first', 'awFirst'); if (R.stars.every(Boolean)) arenaAward('ghost', 'awGhost'); }
   if (R.ok && G.daily) { if (!FLAG.auto && !FLAG.nosave) G.dailyRes = G.daily.complete(R.stars.filter(Boolean).length); G.newRec = false; } // daily: campaign save untouched
   else if (R.ok) {
+    G.prevT = PROG.times[i];
     const before = totalStars(), old = PROG.stars[i] || [0, 0, 0];
     PROG.stars[i] = old.map((v, k) => (v || R.stars[k]) ? 1 : 0); PROG.done[i] = true;
     if (!PROG.times[i] || R.time < PROG.times[i]) PROG.times[i] = Math.round(R.time);
@@ -5821,6 +5909,9 @@ function showResult() {
     G.newRec = tot > before && tot > BEST.stars; if (tot > BEST.stars || dn > BEST.missions) { BEST.stars = Math.max(BEST.stars, tot); BEST.missions = Math.max(BEST.missions, dn); store('best', BEST); }
     if (PROG.done.filter(Boolean).length >= NM) arenaAward('all', 'awAll');
   } else G.newRec = false;
+  if (R.ok && !G.daily) G.rec = recordRun(R, i);
+  G.newAch = checkAch(R);
+  if (G.newAch.length) setTimeout(() => { if (G.screen === 'result') SFX.checkpoint(); }, 900);
   show('result', true); fillResult();
   $(R.ok ? 'b-next' : 'b-retry').focus();
 }
@@ -5835,7 +5926,7 @@ function fillResult() {
     const step = G.tutStep || 1;
     $('r-slist').innerHTML = ln(R.ok || step > 1, 'i-crouch', t('tutStep1')) + ln(R.ok || step > 2, 'i-pebble', t('tutStep2')) + ln(R.ok || step > 3, 'i-hand', t('tutStep3'));
     $('r-kv').innerHTML = `<div><b>${fmtT(R.time)}</b><span>${t('kv_time')}</span></div><div><b>${R.alerts}</b><span>${t('kv_alerts')}</span></div><div><b>${R.caught}</b><span>${t('kv_caught')}</span></div><div><b>${PROG.tutDone ? '1' : '0'}/1</b><span>${t('tutPart')}</span></div>`;
-    $('r-rec').hidden = true;
+    $('r-rec').hidden = true; $('r-pb').hidden = true; $('r-ach').hidden = true;
     $('b-next').hidden = !R.ok;
     $('t-next').textContent = t('startM1');
     $('b-rshare').hidden = true;
@@ -5849,6 +5940,15 @@ function fillResult() {
   $('r-slist').innerHTML = ln(R.stars[0], 'i-eye', t('star_unseen')) + ln(R.stars[1], 'i-clock', t('star_time', { s: fmtT(D.par) })) + ln(R.stars[2], { bulb: 'i-bulb', letter: 'i-letter', ghost: 'i-ghost' }[D.opt], t('opt_' + D.opt));
   $('r-kv').innerHTML = `<div><b>${fmtT(R.time)}</b><span>${t('kv_time')}</span></div><div><b>${R.alerts}</b><span>${t('kv_alerts')}</span></div><div><b>${R.caught}</b><span>${t('kv_caught')}</span></div><div><b>${totalStars()}/27</b><span>${t('total')}</span></div>`;
   $('r-rec').hidden = !G.newRec; $('r-rec').textContent = t('newRecord');
+  const pb = G.rec, pbEl = $('r-pb'), achEl = $('r-ach'), fl = pb ? pb.flags : {};
+  const tags = [fl.time && t('pbTime'), fl.alerts && t('pbAlerts'), fl.caught && t('pbCaught')].filter(Boolean);
+  pbEl.hidden = !pb; achEl.hidden = !(G.newAch && G.newAch.length);
+  if (pb) pbEl.textContent = t('pbLine', { t: fmtT(pb.b.t), a: pb.b.a, c: pb.b.c }) + (tags.length ? ' · ' + tags.join(' · ') : '');
+  pbEl.style.color = tags.length ? 'var(--emerald)' : '';
+  if (!achEl.hidden) achEl.textContent = t('achNew') + ': ' + G.newAch.map(id => t('ach_' + id)).join(', ');
+  [pbEl, achEl].forEach(el => el.classList.remove('pop'));
+  void pbEl.offsetWidth;
+  if (!RM_ON && !FLAG.auto) { if (tags.length) pbEl.classList.add('pop'); if (!achEl.hidden) achEl.classList.add('pop'); }
   $('b-next').hidden = !R.ok || !!G.daily; $('t-next').textContent = i >= NM - 1 ? t('toEnding') : t('next');
   $('b-rshare').hidden = !R.ok || !window.Arena;
   $('r-daily').hidden = !G.daily;

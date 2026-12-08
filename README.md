@@ -93,6 +93,7 @@
 | Throw a pebble | `Q` (lands at the mouse ring, at most 9 m) | Pebble button (throws ahead) |
 | Orbit the camera / zoom | drag / mouse wheel | drag / pinch |
 | Pause | `P` or `Esc` | Pause button |
+| Quick restart | `R` twice during play; `R` on the result screen | Pause menu → Restart, Retry button |
 | Music / effects / language | `M` / `X` / `L` | top bar buttons |
 
 - **Global hotkeys:** `P` / `Esc` pause, `M` music, `X` effects, `L` language (Turkish / English).
@@ -152,6 +153,10 @@ The live state is on `window.topkapi` (screen, mission, player, guards, stars, b
 ![Title screen before and after](docs/redesign-before-after.png)
 
 ![Gameplay before and after](docs/redesign-before-after-gameplay.png)
+
+## Version 1.3 (December 2026)
+
+New, additive gameplay features (rules, missions, guard AI, scoring and existing saves are unchanged): **personal records** per mission (best time, fewest alarms, fewest catches, shown in the briefing and on the result screen with a "new best" notice), six **Night Badges** in the Night Ledger, and a **quick restart** (`R` twice during play, `R` on the result screen). New localStorage key: `arena.topkapi.records`. Details in Turkish: [CHANGELOG.md](CHANGELOG.md).
 
 ## Version 1.2 (December 2026)
 
