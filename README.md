@@ -40,7 +40,7 @@
 - **Dynamic vision cones & patrol AI:** Halberdiers, harem guards, the head cook and his cat patrol active routes; bright inner cones spot you even in shadow, while faint outer cones spot you in lantern light. Footstep gravel and noise rings alert guards from patrol to suspicious (`?`) to alarm (`!`), with pebble throws (up to 9 m) to lure them away.
 - **Interactive light, shadow & hiding spots:** Moonlight casts long cypress shadows against warm lantern pools; snuff lanterns to extinguish light zones, hide behind curtains or inside chests, and monitor exposure with the animated almond-eye visibility meter.
 - **Space-time A\* bot simulation:** An automated `?auto` bot plans timed escape routes avoiding every vision cone and noise ring using a space-time A* search—tested and verified across **9/9 missions, 27/27 stars, 0 alarms**, 60 fps, and 26–33 draw calls in play.
-- **Ultra-lean zero-asset performance:** A single `index.html` running Three.js r170 delivering 60 fps at 26–33 draw calls in play (39–47 on title, 78k–84k triangles) on Intel UHD 620, with 100% procedural meshes, textures, and makam Hicaz Web Audio.
+- **Ultra-lean performance:** A single `index.html` running Three.js r170 delivering 60 fps at 26–33 draw calls in play (39–47 on title, 78k–84k triangles) on Intel UHD 620, with lightweight `assets/3d/*.webp` character sprites (plus automatic procedural 3D figure fallback), procedural palace geometry/textures, and makam Hicaz Web Audio.
 
 </details>
 
@@ -93,6 +93,7 @@
 | Throw a pebble | `Q` (lands at the mouse ring, at most 9 m) | Pebble button (throws ahead) |
 | Orbit the camera / zoom | drag / mouse wheel | drag / pinch |
 | Pause | `P` or `Esc` | Pause button |
+| Quick restart | `R` twice during play; `R` on the result screen | Pause menu → Restart, Retry button |
 | Music / effects / language | `M` / `X` / `L` | top bar buttons |
 
 - **Global hotkeys:** `P` / `Esc` pause, `M` music, `X` effects, `L` language (Turkish / English).
@@ -113,7 +114,7 @@
 | `?speed=N` | game speed multiplier during missions |
 | `?lang=en` / `?lang=tr` | language |
 | `?nosave` | do not read or write progress |
-| `?noassets` | accepted; the game has no asset files, so nothing changes |
+| `?noassets` | skips `assets/3d/*.webp` character sprites and uses the built-in procedural 3D figures |
 
 The live state is on `window.topkapi` (screen, mission, player, guards, stars, bot log, fps, draw calls, errors, assets).
 
@@ -153,6 +154,14 @@ The live state is on `window.topkapi` (screen, mission, player, guards, stars, b
 
 ![Gameplay before and after](docs/redesign-before-after-gameplay.png)
 
+## Version 1.3 (December 2026)
+
+New, additive gameplay features (rules, missions, guard AI, scoring and existing saves are unchanged): **personal records** per mission (best time, fewest alarms, fewest catches, shown in the briefing and on the result screen with a "new best" notice), six **Night Badges** in the Night Ledger, and a **quick restart** (`R` twice during play, `R` on the result screen). New localStorage key: `arena.topkapi.records`. Details in Turkish: [CHANGELOG.md](CHANGELOG.md).
+
+## Version 1.2 (December 2026)
+
+Stability, mobile and accessibility update: fixed locked actions for new players in the Daily Challenge and `?mission` links; removed double vignette and synced the Quality setting with post-processing and particles; added automatic procedural 3D fallback for `?noassets` or missing `.webp` sprites; translated Night Ledger duration units (`h`/`m`); fixed tutorial fail checkmarks, catch-fade cleanup and modal key handling; showed touch controls immediately on touch devices, added pointer capture to the Run button and resolved narrow-phone HUD overlaps; enabled pinch-zoom, 44px title links and `--arena-text-scale` support; and smoothed mobile auto-aim, cone/particle/HUD updates and texture cleanup. Rules, missions, guard AI and saves are unchanged. Full list in Turkish: [CHANGELOG.md](CHANGELOG.md).
+
 ## Version 1.1 (November 2026)
 
 New: a **Night Ledger** (best time and stars per mission plus lifetime stats, stored on this device only), a version tag with a "What's new" window, screen shake and phone vibration when you are caught (off with Reduce motion), a "More games" link on the title screen, a share card, an icon and a 404 page. Rules, missions, guard AI and saves are unchanged. Full list in Turkish: [CHANGELOG.md](CHANGELOG.md). New localStorage key: `arena.topkapi.stats`.
@@ -171,7 +180,7 @@ Smoke test (needs `playwright-core` and a local Chromium; nothing is added to th
 
 ## Made with Claude Code
 
-Built by **Claude Opus 5.5** with Claude Code from one prompt: [prompts/topkapi-gecesi.md](prompts/topkapi-gecesi.md). Everything is generated in code, so there are no asset files and no credits to list; Three.js is loaded from a CDN under its MIT licence.
+Built by **Claude Opus 5.5** with Claude Code from one prompt: [prompts/topkapi-gecesi.md](prompts/topkapi-gecesi.md). Palace architecture, textures and audio are generated in code, character sprites live in `assets/3d/` (see [CREDITS.md](CREDITS.md)) with procedural 3D figures as fallback, and Three.js is loaded from a CDN under its MIT licence.
 
 <details>
 <summary><b>Technical notes</b></summary>
