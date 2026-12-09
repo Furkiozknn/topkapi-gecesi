@@ -154,6 +154,10 @@ The live state is on `window.topkapi` (screen, mission, player, guards, stars, b
 
 ![Gameplay before and after](docs/redesign-before-after-gameplay.png)
 
+## Version 1.4 (December 2026)
+
+Visual/UI-only additions (rules, missions, guard AI, scoring and existing saves are unchanged): a **Night Report** on the result screen (up to 3 moments when a guard grew suspicious, spotted or caught you, with the cause), a **last-known-spot marker** (faint diamond frame on the floor where a suspicious or searching guard is heading), and **one-time contextual hints** the first time you meet the cat, the cook, snuffable lanterns or vases. New localStorage key: `arena.topkapi.hints`. Details in Turkish: [CHANGELOG.md](CHANGELOG.md).
+
 ## Version 1.3 (December 2026)
 
 New, additive gameplay features (rules, missions, guard AI, scoring and existing saves are unchanged): **personal records** per mission (best time, fewest alarms, fewest catches, shown in the briefing and on the result screen with a "new best" notice), six **Night Badges** in the Night Ledger, and a **quick restart** (`R` twice during play, `R` on the result screen). New localStorage key: `arena.topkapi.records`. Details in Turkish: [CHANGELOG.md](CHANGELOG.md).

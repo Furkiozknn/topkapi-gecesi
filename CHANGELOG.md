@@ -1,5 +1,15 @@
 # Değişiklik günlüğü
 
+## v1.4 · Aralık 2026
+
+Oyunun kuralları, görevleri, muhafız yapay zekası, puanlama ve mevcut kayıt verisi değişmedi; yeni özellikler yalnızca görsel/arayüz katmanındadır. Yeni kayıt anahtarı: `arena.topkapi.hints`.
+
+### Yeni
+- **Gece Raporu:** görev sonuç ekranında en önemli en fazla 3 an (yakalanma > alarm > şüphe) gösterilir: kaçıncı dakikada, hangi muhafız, hangi nedenle (adım sesi, vazo, taş, görüş alanı, başka muhafızın çağrısı…). Yıldızı kaçırdığında neyin yanlış gittiğini görmeni sağlar.
+- **Son bilinen yer işareti:** şüphelenen, arayan ya da seni gözden kaybeden muhafızın gittiği nokta zemine soluk bir elmas çerçeveyle çizilir (daire olmayan şekil, yüksek karşıtlıkta daha belirgin, hareketi azalt açıkken dönmez/titremez). Muhafız davranışını etkilemez.
+- **Bağlamsal tek seferlik ipuçları:** saray kedisi, aşçıbaşı, söndürülebilir fener ve vazo ilk karşılaşıldığı görevde, giriş bildiriminden sonra kısa bir ipucu çıkar (görev başına en fazla bir tane).
+- Sürüm etiketi v1.4; Yenilikler penceresi TR + EN güncellendi.
+
 ## v1.3 · Aralık 2026
 
 Oyunun kuralları, görevleri, muhafız yapay zekası, puanlama ve mevcut kayıt verisi değişmedi. Aşağıdakiler eklentidir; yeni kayıt anahtarı yalnızca `arena.topkapi.records`.
