@@ -1223,6 +1223,10 @@ input[type=range] {
   margin: 6px 0;
   text-shadow: 0 0 8px rgba(143, 208, 122, 0.5);
 }
+/* v1.4: Gece Raporu (sonuç ekranında şüphe/alarm anları) */
+.nrep { margin: 6px 0 10px; padding: 8px 10px; border-left: 3px solid var(--gold2, #C9A227); background: rgba(0, 0, 0, 0.18); border-radius: 4px; font-size: calc(13px * var(--arena-text-scale, 1)); color: var(--ink2); text-align: left; }
+.nrep b { display: block; color: var(--ink); font-family: var(--font-display); letter-spacing: 0.05em; margin-bottom: 2px; }
+.nrep div { line-height: 1.4; overflow-wrap: anywhere; }
 @media (max-width: 760px) { .kv { grid-template-columns: 1fr 1fr; } }
 
 .endbox {
@@ -2727,6 +2731,7 @@ window.ArenaCore = { version: VERSION, kalite, render, kabuk, his, kamera, test,
     <div class="rec" id="r-rec" hidden></div>
     <div class="rsub" id="r-pb" hidden></div>
     <div class="rec" id="r-ach" hidden></div>
+    <div class="nrep" id="r-rep" hidden></div>
     <div class="rsub" id="r-daily" hidden></div>
     <div class="row" style="justify-content:flex-end">
       <button class="btn" id="b-rmap"><svg><use href="#i-map"/></svg><span data-t="palaceMap"></span></button>
@@ -3810,7 +3815,7 @@ const settings = SET;
 window.settings = SET;
 const PROG = load('save', { stars: [], done: [], last: 0, times: [], tutDone: false, actions: { crouch: false, pebble: false, hide: false } });
 const BEST = load('best', { stars: 0, missions: 0 });
-const VERSION = '1.3', VERSION_DATE = 'Aralık 2026', VERSION_DATE_EN = 'Dec 2026';
+const VERSION = '1.4', VERSION_DATE = 'Aralık 2026', VERSION_DATE_EN = 'Dec 2026';
 const STATS = load('stats', { caught: 0, pebbles: 0, snuffed: 0, sec: 0 });   // v1.1: Gece Defteri (own key; old saves are untouched)
 const saveStats = () => store('stats', STATS);
 // v1.3: kişisel rekorlar ve Gece Nişanları. Kendi anahtarı: arena.topkapi.records (eski kayıtlara dokunmaz; eksikse boş başlar)
@@ -3916,6 +3921,12 @@ const I18N = {
     cp: 'Sessiz çeşme: kayıt noktası', need: 'Önce ipucunu bul', needKey: 'Önce Hazine-i Âmire anahtarını bul', snuff: 'Fener söndü', relight: 'Bir muhafız feneri yeniden yaktı',
     vase: 'Vazo devrildi! Herkes duydu', hidden: 'Saklandın: kimse göremez', hideSeen: 'Saklandığını gördüler!', noPeb: 'Çakıl taşı kalmadı', landed: 'Çakıl düştü: muhafızlar sese bakacak',
     pickBulb: 'Kayıp lale soğanı bulundu', pickLetter: 'Gizli mektup', clueN: 'İpucu', dawnFail: 'Şafak söktü!', lostSearch: 'Muhafız aramayı bıraktı',
+    repH: 'Gece Raporu', repSus: '{t} · {g} şüphelendi ({c})', repAlert: '{t} · {g} seni fark etti ({c})', repCaught: '{t} · {g} seni yakaladı',
+    cz_step: 'adım sesi', cz_dash: 'atılış sesi', cz_vase: 'kırılan vazo', cz_pebble: 'taş sesi', cz_meow: 'kedi miyavı', cz_sight: 'görüş alanına girdin', cz_call: 'başka muhafız çağırdı', cz_other: 'bir ses',
+    hintCat: 'Saray kedisi seni görürse miyavlar; miyavı muhafızların kulağına gider. Uzak dur ya da çömelerek geç.',
+    hintCook: 'Aşçıbaşının görüş konisi kısadır; yan taraftan ve çömelerek geçmek en güvenlisidir.',
+    hintSnuff: 'Fenere yaklaşınca “Feneri söndür” çıkar: karanlık, muhafızın seni görmesini zorlaştırır. Geçen bir muhafız bir süre sonra feneri yeniden yakabilir.',
+    hintVase: 'Vazolara çarpmak büyük gürültü çıkarır. Koşarken değil, çömelerek ya da yan yoldan geç.',
     res_ok: 'Görev tamam', res_fail: 'Şafak söktü', res_failSub: 'Ezan okunmadan bitirmelisin. Bir daha dene.', res_okSub: '{m} · {t}',
     kv_time: 'Süre', kv_alerts: 'Alarm', kv_caught: 'Yakalanma', kv_stars: 'Yıldız', newRecord: 'Yeni rekor!', total: 'Toplam yıldız',
     bestLine: 'En iyi: {s}/27 yıldız · {n}/9 görev', bestNone: 'Henüz görev yok', musicOn: 'Müzik açık', musicOff: 'Müzik kapalı', sfxOn: 'Efektler açık', sfxOff: 'Efektler kapalı',
@@ -3940,6 +3951,9 @@ const I18N = {
     news5: 'Kişisel rekorlar: her görevin en iyi süresi, en az alarmı ve en az yakalanması saklanır; görev özetinde ve sonuç ekranında görünür, rekor kırınca haber verilir.',
     news6: 'Gece Nişanları: sessiz bitiriş, üç yıldız, fener ve taş ustalığı gibi 6 hedef Gece Defteri’nde birikir.',
     news7: 'Hızlı yeniden başlatma: oyun sırasında R tuşuna iki kez bas; sonuç ekranında R ile tekrar dene.',
+    news8: 'Gece Raporu: görev sonunda hangi muhafızın kaçıncı dakikada, neden şüphelendiğini ya da seni fark ettiğini gösterir.',
+    news9: 'Son bilinen yer işareti: şüphelenen ya da seni arayan muhafızın baktığı nokta zemine soluk bir elmas çerçeveyle çizilir.',
+    news10: 'Yeni bir mekanik (kedi, aşçıbaşı, fener, vazo) ilk karşılaştığında kısa, tek seferlik bir ipucu çıkar.',
     pbLine: 'En iyi: {t} · {a} alarm · {c} yakalanma', pbTime: 'Yeni en iyi süre!', pbAlerts: 'Yeni en az alarm!', pbCaught: 'Yeni en az yakalanma!',
     recBest: 'Rekor', achH: 'Gece Nişanları', achNew: 'Yeni nişan',
     ach_silent: 'Sessiz Gölge', achd_silent: 'Bir görevi alarm vermeden ve yakalanmadan bitir.',
@@ -3980,6 +3994,12 @@ const I18N = {
     cp: 'Quiet fountain: checkpoint', need: 'Find the clue first', needKey: 'Find the Hazine key first', snuff: 'Lantern out', relight: 'A guard relit a lantern',
     vase: 'A vase fell! Everyone heard it', hidden: 'Hidden: nobody can see you', hideSeen: 'They saw you hide!', noPeb: 'No pebbles left', landed: 'Pebble landed: the guards will check the sound',
     pickBulb: 'Lost tulip bulb found', pickLetter: 'Secret letter', clueN: 'Clue', dawnFail: 'Dawn broke!', lostSearch: 'A guard gave up the search',
+    repH: 'Night Report', repSus: '{t} · {g} grew suspicious ({c})', repAlert: '{t} · {g} spotted you ({c})', repCaught: '{t} · {g} caught you',
+    cz_step: 'footstep noise', cz_dash: 'dash noise', cz_vase: 'a broken vase', cz_pebble: 'pebble noise', cz_meow: 'cat meow', cz_sight: 'you entered their view', cz_call: 'another guard called out', cz_other: 'a sound',
+    hintCat: 'If the palace cat sees you it meows, and the guards may hear it. Keep away from it or sneak past crouching.',
+    hintCook: 'The cook’s vision cone is short; passing along the side while crouching is the safest.',
+    hintSnuff: 'Near a lantern you can “Snuff the lantern”: darkness makes it harder for guards to see you. A passing guard may relight it after a while.',
+    hintVase: 'Knocking into vases makes a loud noise. Crouch or take the side route instead of running past.',
     res_ok: 'Mission complete', res_fail: 'Dawn broke', res_failSub: 'You must finish before the morning call. Try again.', res_okSub: '{m} · {t}',
     kv_time: 'Time', kv_alerts: 'Alarms', kv_caught: 'Caught', kv_stars: 'Stars', newRecord: 'New record!', total: 'Total stars',
     bestLine: 'Best: {s}/27 stars · {n}/9 missions', bestNone: 'No mission yet', musicOn: 'Music on', musicOff: 'Music off', sfxOn: 'Effects on', sfxOff: 'Effects off',
@@ -4004,6 +4024,9 @@ const I18N = {
     news5: 'Personal records: each mission keeps its best time, fewest alarms and fewest catches; shown in the briefing and on the result screen, with a notice when you beat one.',
     news6: 'Night Badges: 6 goals such as a silent clear, three stars, lamps and pebbles build up in the Night Ledger.',
     news7: 'Quick restart: press R twice during play; press R on the result screen to retry.',
+    news8: 'Night Report: after a mission, shows which guard grew suspicious or spotted you, when, and why.',
+    news9: 'Last-known-spot marker: the point a suspicious or searching guard is heading to is drawn on the floor as a faint diamond frame.',
+    news10: 'A short one-time hint appears the first time you meet a new mechanic (cat, cook, lantern, vase).',
     pbLine: 'Best: {t} · {a} alarms · {c} caught', pbTime: 'New best time!', pbAlerts: 'New fewest alarms!', pbCaught: 'New fewest catches!',
     recBest: 'Record', achH: 'Night Badges', achNew: 'New badge',
     ach_silent: 'Silent Shadow', achd_silent: 'Finish a mission with no alarms and no catches.',
@@ -5056,7 +5079,10 @@ function buildDynamic(L) {
   WORLD.guards = L.D.guards.map(Gd => {
     const mesh = add(figMesh(Gd.type), D), cone = add(coneMesh(), D); const spE = sprEntry(Gd.role || Gd.type, D); mesh.material.visible = !spE;
     const icon = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: ICONS.sus, depthTest: false, transparent: true })), D); icon.scale.set(0.8, 0.8, 1); icon.renderOrder = 5; icon.visible = false;
-    return { mesh, cone, icon, spE, bob: Math.random() * 6, type: Gd.type, state: '' };
+    // v1.4: "son bilinen yer" işareti: yalnızca görsel, muhafızın şu an gittiği/baktığı noktayı gösteren elmas çerçeve (daire olmayan şekil: renge bağlı değil)
+    const ghost = add(new THREE.Mesh(new THREE.RingGeometry(0.42, 0.6, 4), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide, fog: false })), D);
+    ghost.rotation.x = -Math.PI / 2; ghost.renderOrder = 3; ghost.visible = false;
+    return { mesh, cone, icon, ghost, spE, bob: Math.random() * 6, type: Gd.type, state: '' };
   });
   for (const f in FIG) FIG[f].userData.keep = true;
   WORLD.items = L.items.map(it => {
@@ -5721,7 +5747,7 @@ function fillNews() {
   }
   $('book-tbl').innerHTML = rows || `<tr><td>${t('bookNone')}</td></tr>`;
   $('news-ver').textContent = 'v' + VERSION + ' · ' + (SET.lang === 'tr' ? VERSION_DATE : VERSION_DATE_EN);
-  $('news-list').innerHTML = [5, 6, 7, 1, 2].map(k => `<li>${t('news' + k)}</li>`).join('');
+  $('news-list').innerHTML = [8, 9, 10, 5, 6].map(k => `<li>${t('news' + k)}</li>`).join('');
   $('book-ach').innerHTML = ACH.map(a => { const on = !!REC.ach[a.id]; return `<div class="${on ? 'on' : ''}"><b>${on ? '✓' : '–'} ${t('ach_' + a.id)}</b><span>${t('achd_' + a.id)}</span></div>`; }).join('');
 }
 function openNews() { saveStats(); show('news', true); fillNews(); $('b-newsclose').focus(); }
@@ -5827,7 +5853,7 @@ function buildMap() {
 }
 function startMission(i) { if (glFail) return;
   hideAll(); G.idx = i; G.sel = i; if (!G.daily && i >= 0) { PROG.last = i; saveProg(); }
-  G.tutStep = i === -1 ? 1 : 0; G.tutCrouchT = 0;
+  G.tutStep = i === -1 ? 1 : 0; G.tutCrouchT = 0; G.rep = [];
   const S = C.newSim(i); G.S = S;
   if (!WORLD.level || WORLD.level.idx !== i) buildLevel(S.L);
   resetDynamic(S); applySky('night', 0);
@@ -5846,6 +5872,7 @@ function startMission(i) { if (glFail) return;
     if ($('tut-banner')) $('tut-banner').hidden = true;
     toast(t('intro', { p: t('partNames')[C.LEVELS[i].part], m: mName(i) }), 'info', 3200);
     if (i === 0 && !G.bot) setTimeout(() => { if (G.screen === 'play' && G.S === S) toast(t('ringHint'), 'info', 7000); }, 3400);
+    missionHint(S);
   }
   if (!G.simming) canvas.focus();
 }
@@ -5926,7 +5953,7 @@ function fillResult() {
     const step = G.tutStep || 1;
     $('r-slist').innerHTML = ln(R.ok || step > 1, 'i-crouch', t('tutStep1')) + ln(R.ok || step > 2, 'i-pebble', t('tutStep2')) + ln(R.ok || step > 3, 'i-hand', t('tutStep3'));
     $('r-kv').innerHTML = `<div><b>${fmtT(R.time)}</b><span>${t('kv_time')}</span></div><div><b>${R.alerts}</b><span>${t('kv_alerts')}</span></div><div><b>${R.caught}</b><span>${t('kv_caught')}</span></div><div><b>${PROG.tutDone ? '1' : '0'}/1</b><span>${t('tutPart')}</span></div>`;
-    $('r-rec').hidden = true; $('r-pb').hidden = true; $('r-ach').hidden = true;
+    $('r-rec').hidden = true; $('r-pb').hidden = true; $('r-ach').hidden = true; $('r-rep').hidden = true;
     $('b-next').hidden = !R.ok;
     $('t-next').textContent = t('startM1');
     $('b-rshare').hidden = true;
@@ -5946,6 +5973,7 @@ function fillResult() {
   if (pb) pbEl.textContent = t('pbLine', { t: fmtT(pb.b.t), a: pb.b.a, c: pb.b.c }) + (tags.length ? ' · ' + tags.join(' · ') : '');
   pbEl.style.color = tags.length ? 'var(--emerald)' : '';
   if (!achEl.hidden) achEl.textContent = t('achNew') + ': ' + G.newAch.map(id => t('ach_' + id)).join(', ');
+  fillReport();
   [pbEl, achEl].forEach(el => el.classList.remove('pop'));
   void pbEl.offsetWidth;
   if (!RM_ON && !FLAG.auto) { if (tags.length) pbEl.classList.add('pop'); if (!achEl.hidden) achEl.classList.add('pop'); }
@@ -6049,11 +6077,51 @@ function updateHUD(dt) {
 // Events from the simulation: sounds, effects, toasts
 // ---------------------------------------------------------------------------
 function panOf(x, z) { const S = G.S; return clamp(((x - S.p.x) * Math.cos(CAM.yaw) - (z - S.p.z) * Math.sin(CAM.yaw)) / 9, -1, 1); }
+// v1.4: Gece Raporu: şüphe/alarm/yakalanma anlarını yalnızca okur (simülasyona yazmaz); sonuç ekranında en önemli 3 satırı gösterilir
+const NOISE_CZ = { step: 1, dash: 1, vase: 1, pebble: 1, meow: 1 };
+function reportEvent(S, e, seen) {
+  if (e.k === 'noise') { if (e.heard) seen.push(e); return; }
+  if ((e.k !== 'sus' && e.k !== 'alert' && e.k !== 'caught') || e.type === 'cat') return;
+  const g = e.g != null ? S.guards[e.g] : null;
+  if (!g || S.ghost || FLAG.auto || !G.rep || G.rep.length >= 60) return;
+  let cz = 'other';
+  if (e.k === 'alert' && e.called) cz = 'call';
+  else if (e.k !== 'caught') {
+    if (g.see > 0) cz = 'sight';
+    else for (let k = seen.length - 1; k >= 0; k--) if (Math.hypot(seen[k].x - g.tx, seen[k].z - g.tz) < 2.5) { cz = NOISE_CZ[seen[k].kind] ? seen[k].kind : 'other'; break; }
+  }
+  G.rep.push({ t: S.t, type: e.k, gi: e.g, cz });
+}
+function fillReport() {
+  const el = $('r-rep'), S = G.S, rep = G.rep || [], PR = { caught: 3, alert: 2, sus: 1 };
+  const top = rep.slice().sort((a, b) => (PR[b.type] - PR[a.type]) || (a.t - b.t)).slice(0, 3).sort((a, b) => a.t - b.t);
+  el.hidden = !top.length || G.idx < 0; if (el.hidden) return;
+  el.textContent = '';
+  const h = document.createElement('b'); h.textContent = t('repH'); el.appendChild(h);
+  for (const r of top) {
+    const d = document.createElement('div');
+    d.textContent = t(r.type === 'caught' ? 'repCaught' : r.type === 'alert' ? 'repAlert' : 'repSus', { t: fmtT(r.t), g: guardLabel(S.guards[r.gi]), c: t('cz_' + r.cz) });
+    el.appendChild(d);
+  }
+}
+// v1.4: ilk karşılaşmada tek seferlik ipucu (kendi anahtarı: arena.topkapi.hints); görev başına en fazla bir tane, giriş toast'ından sonra
+const HINTS = load('hints', {});
+function missionHint(S) {
+  if (FLAG.auto || G.bot || S.idx < 0) return;
+  const L = S.L, ty = new Set(L.D.guards.map(x => x.type)), want = [];
+  if (ty.has('cat')) want.push('Cat');
+  if (ty.has('cook')) want.push('Cook');
+  if (L.lights.some(l => l.snuff)) want.push('Snuff');
+  if (L.vases && L.vases.length) want.push('Vase');
+  const key = want.find(k => !HINTS[k]); if (!key) return;
+  setTimeout(() => { if (G.screen === 'play' && G.S === S && !G.paused && !HINTS[key]) { HINTS[key] = 1; store('hints', HINTS); toast(t('hint' + key), 'info', 7000); } }, S.idx === 0 ? 11000 : 4200);
+}
 function handleEvents(S) {
   if (G.screen !== 'play') { S.events.length = 0; return; }
-  const quiet = G.simming;
+  const quiet = G.simming, seenNoise = [];
   for (const e of S.events) {
     const g = e.g != null ? S.guards[e.g] : null;
+    reportEvent(S, e, seenNoise);
     switch (e.k) {
       case 'step': if (!quiet) { SFX.step(e.surf, e.gait); if (e.surf === 'gravel' || e.gait === 'run') for (let k = 0; k < (e.gait === 'run' ? 3 : 2); k++) emit(S.p.x + (Math.random() - 0.5) * 0.3, 0.08, S.p.z + (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.5, 0.25 + Math.random() * 0.3, (Math.random() - 0.5) * 0.5, 0.7, 0.28, e.surf === 'gravel' ? 0xd8ccb0 : 0xa8a4a0, 0.35, 0.4); } break;
       case 'noise': if (e.kind === 'pebble') STATS.pebbles++;
@@ -6161,6 +6229,15 @@ function render(dt) {
       if (st !== V.state) { V.state = st; if (st) V.icon.material.map = ICONS[st]; V.icon.material.needsUpdate = true; }
       if (st) V.icon.scale.setScalar(st === 'alert' ? 0.85 + 0.15 * Math.abs(Math.sin(T * 7)) : 0.8);
       V.icon.visible = !!st && show; V.icon.position.set(g.x, (V.spE ? V.spE.top + 0.4 : (g.type === 'cat' ? 1.0 : 2.75)) + Math.sin(T * 5) * 0.06, g.z);
+      if (V.ghost) {
+        const gs = G.screen === 'play' && !S.ghost && g.type !== 'cat' && (g.state === 'sus' || g.state === 'search' || (g.state === 'alert' && g.see <= 0));
+        V.ghost.visible = gs;
+        if (gs) {
+          const hc = !!(window.Arena && Arena.settings && Arena.settings.highContrast);
+          V.ghost.position.set(g.tx, 0.06, g.tz); V.ghost.rotation.set(-Math.PI / 2, 0, RM_ON ? 0 : T * 0.6);
+          V.ghost.material.opacity = hc ? 0.9 : RM_ON ? 0.6 : 0.45 + 0.2 * Math.sin(T * 4);
+        }
+      }
     });
     // items
     for (const W of WORLD.items) { if (!W.mesh.visible) continue; W.mesh.position.y = 0.9 + Math.sin(T * 2 + W.it.x) * 0.12; W.mesh.rotation.y = T * 1.2; W.ring.material.opacity = 0.45 + 0.3 * Math.sin(T * 3); if (Math.random() < dt * 5) emit(W.it.x + (Math.random() - 0.5) * 0.6, 0.6 + Math.random() * 0.6, W.it.z + (Math.random() - 0.5) * 0.6, 0, 0.4, 0, 1.0, 0.22, 0xffe08a, 0.8); }
